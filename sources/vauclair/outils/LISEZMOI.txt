@@ -1,0 +1,6 @@
+Reconstruire la page depuis backup-avant-textures/index.html :
+  python3 patch1.py index.html; python3 patch2.py index.html; python3 patch3.py index.html; python3 patch4.py index.html
+patch4 = textures WebP, meubles compressés, personnages réalistes Rocketbox chargés en arrière-plan.
+Personnages : rocketbox/convert.html (+ conv.js, Playwright, three r128 FBXLoader/GLTFExporter/BufferGeometryUtils servis dans lib/)
+  puis gltf-transform resize 512, resample, jpeg 78, png 60 (PAS de quantize : casse le skinning).
+Artifact : les .glb ne sont pas servis, convertir en .json avec glb2json.mjs.

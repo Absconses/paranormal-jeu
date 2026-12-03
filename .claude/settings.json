@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "curl -s -d \"Claude a fini sa tâche\" https://ntfy.sh/clauuuude > /dev/null" }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          { "type": "command", "command": "curl -s -d \"Claude a fini sa tâche\" https://ntfy.sh/clauuuude > /dev/null" }
+        ]
+      }
+    ]
+  }
+}

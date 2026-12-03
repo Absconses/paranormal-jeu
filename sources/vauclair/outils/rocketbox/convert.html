@@ -1,0 +1,24 @@
+<script src="lib/three.min.js"></script><script src="lib/fflate.min.js"></script><script src="lib/FBXLoader.js"></script><script src="lib/GLTFExporter.js"></script><script src="lib/BufferGeometryUtils.js"></script>
+<script>
+const ld=f=>{const L=new THREE.FBXLoader();L.manager.setURLModifier(u=>/\.(tga|png|jpg)$/i.test(u)?'data:,':u);return new Promise((r,e)=>L.load(f,r,undefined,e))};
+const tex=(f,srgb)=>new Promise(r=>new THREE.TextureLoader(new THREE.LoadingManager()).load(f,t=>{if(srgb)t.encoding=THREE.sRGBEncoding;r(t)}));
+function clip(src,name,bones,step,maxT){const c=src.animations[0].clone();c.name=name;
+  c.tracks=c.tracks.filter(t=>{const [b,p]=t.name.split('.');return bones.has(b)&&p==='quaternion'});
+  for(const t of c.tracks){const n=t.getValueSize(),T=[],V=[];const t0=t.times[0];for(let i=0;i<t.times.length;i+=step){if(maxT&&t.times[i]-t0>maxT)break;T.push(t.times[i]);for(let j=0;j<n;j++)V.push(t.values[i*n+j])}
+    const last=t.times.length-1;if(!maxT&&(last%step)!==0){T.push(t.times[last]);for(let j=0;j<n;j++)V.push(t.values[last*n+j])}t.times=new Float32Array(T);t.values=new Float32Array(V)}
+  const m0=Math.min(...c.tracks.map(t=>t.times[0]));c.tracks.forEach(t=>t.shift(-m0));c.resetDuration();return c}
+window.convert=async(arg)=>{const [file,code,idle,talk,kinds]=arg.split('|');const KS=(kinds||'body,head,opacity').split(',');const o=await ld(file);const bones=new Set();o.traverse(b=>{if(b.isBone)bones.add(b.name)});
+  o.children.filter(c=>c.isLight).forEach(c=>o.remove(c));
+  const M={};for(const k of['body','head']){M[k]=new THREE.MeshStandardMaterial({name:k,map:await tex(code+'_'+k+'_color.jpg',1),normalMap:await tex(code+'_'+k+'_normal.jpg'),roughness:.75,metalness:0})}
+  if(KS.includes('opacity'))M.opacity=new THREE.MeshStandardMaterial({name:'opacity',map:await tex(code+'_opacity_color.png',1),alphaTest:.4,transparent:false,side:THREE.DoubleSide,roughness:.8,metalness:0});
+  o.traverse(m=>{if(!m.isMesh)return;let g=m.geometry;const n=g.attributes.position.count,by={};
+    for(const gr of (g.groups.length?g.groups:[{start:0,count:n,materialIndex:0}])){(by[gr.materialIndex]=by[gr.materialIndex]||[]).push(gr)}
+    const idx=[];g.clearGroups();const mats=[].concat(m.material);for(const k of Object.keys(by).sort()){if(!KS.includes((mats[k]||{name:''}).name.split('_').pop()))continue;const s0=idx.length;for(const gr of by[k])for(let i=gr.start;i<gr.start+gr.count;i++)idx.push(g.index?g.index.getX(i):i);g.addGroup(s0,idx.length-s0,+k)}
+    const gs=g.groups.slice();g.setIndex(idx);for(const k of Object.keys(g.attributes))if(!['position','normal','uv','skinIndex','skinWeight'].includes(k))g.deleteAttribute(k);
+    const mg=THREE.BufferGeometryUtils.mergeVertices(g,1e-4);mg.clearGroups();for(const gr of gs)mg.addGroup(gr.start,gr.count,gr.materialIndex);m.geometry=mg;console.log('verts',n,'->',mg.attributes.position.count,'groups',gs.length)});
+  o.traverse(m=>{if(m.isMesh){m.material=[].concat(m.material).map(q=>M[q.name.split('_').pop()]||q)}});
+  console.log('mats ok');const A=[clip(await ld(idle),'Idle',bones,2),clip(await ld(talk),'Talk',bones,2,7)];
+  const info={tracks:A.map(a=>[a.name,a.tracks.length,a.duration.toFixed(1)])};
+  console.log('anims ok',JSON.stringify(info));const buf=await new Promise(r=>new THREE.GLTFExporter().parse(o,r,{binary:true,animations:A,embedImages:true,onlyVisible:false}));
+  const bytes=new Uint8Array(buf);let s='';for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));info.b64=btoa(s);return info}
+</script>

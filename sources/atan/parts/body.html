@@ -1,0 +1,105 @@
+<canvas id="gl" tabindex="-1" aria-label="Vue subjective du manoir Atan"></canvas>
+<div id="vig"></div>
+<div id="cross"></div>
+<button id="prompt" hidden></button>
+<div id="joy" hidden><i></i></div>
+<div id="top">
+  <div id="tl"><div id="dial" role="img" aria-label="Horloge de l’enquête"><canvas id="dialC" width="176" height="176"></canvas><span id="dialP" aria-hidden="true"></span></div>
+    <div id="tlT"><div id="place">Route du manoir</div><div id="dialH">18 h 10</div><div id="dialL" aria-live="polite">Direct à 18 h 50</div></div></div>
+  <div id="sheet">
+    <span class="chip" title="Points de Raison"><span>PR</span><span class="dots" id="prD"></span></span>
+    <span class="chip pv" title="Points de Vie"><span>PV</span><span class="dots" id="pvD"></span></span>
+    <span class="chip xp" title="Points d’expérience"><span>XP</span><b id="xpN">0</b></span>
+    <button class="hudbtn" id="bFin" hidden>Révéler<span class="long"> la supercherie</span></button>
+    <button class="hudbtn" id="bTel">Tél.<span class="long"> · Web</span></button>
+    <button class="hudbtn" id="bCarnet">Carnet<span class="badge" id="cBadge" hidden>0</span></button>
+    <button class="hudbtn ghost" id="bSon" aria-pressed="true" title="Son">Son</button>
+  </div>
+</div>
+<div id="hint"><span class="desk">Clique dans la scène pour diriger le regard à la souris · ZQSD ou flèches pour marcher · E pour interagir</span><span class="mob">Pouce gauche pour marcher · pouce droit pour regarder · touche l’action proposée</span></div>
+<div id="toasts" aria-live="polite"></div>
+
+<section id="talk" hidden aria-live="polite">
+  <canvas id="tPor" width="208" height="208"></canvas>
+  <div id="tHead"><span id="tName"></span><span id="tRole"></span></div>
+  <p class="line" id="tText"></p>
+  <div class="choices" id="tCh"></div>
+</section>
+
+<aside id="carnet" hidden aria-label="Carnet d’enquête">
+  <header><h2>Carnet d’enquête</h2><button class="x" id="cClose" aria-label="Fermer le carnet">×</button></header>
+  <div class="ctabs" role="tablist">
+    <button role="tab" data-t="indices" aria-selected="true">Indices</button>
+    <button role="tab" data-t="pieces" aria-selected="false">Sources</button>
+    <button role="tab" data-t="outils" aria-selected="false">Outils</button>
+    <button role="tab" data-t="fiche" aria-selected="false">Fiche</button>
+    <button role="tab" data-t="notions" aria-selected="false">Notions</button>
+  </div>
+  <div id="cBody"></div>
+  <div class="cfoot"><span id="cCount" class="empty"></span><button class="btn main" id="bBoucler" hidden>Révéler la supercherie</button></div>
+</aside>
+
+<div id="doc" class="modal" hidden>
+  <div class="paper" role="dialog" aria-modal="true" aria-labelledby="docT">
+    <button class="x" id="docX" aria-label="Fermer">×</button>
+    <h2 id="docT"></h2>
+    <div id="docView"></div>
+    <ul class="qlist" id="docList"></ul>
+    <p class="line" id="dqText"></p>
+    <div class="opts" id="dqCh"></div>
+  </div>
+</div>
+
+<div id="dice" class="modal" hidden>
+  <div class="paper" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <h2 id="dTitle">Test</h2>
+    <p id="dDesc" style="margin:0"></p>
+    <div id="dMods"></div>
+    <label id="dXpL"><input type="checkbox" id="dXp"> Dépenser 1 point d’expérience (+1)</label>
+    <div class="drow"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
+    <div id="dRes" aria-live="polite"></div>
+    <p style="font-size:13px;color:var(--muted);margin:4px 0 12px">1 à 6 : échec · 7 à 9 : réussite avec un prix · 10 et plus : réussite totale</p>
+    <button class="btn main" id="dGo" style="align-self:center;margin:0 auto">Lancer les dés</button>
+  </div>
+</div>
+
+<div id="intro" class="modal">
+  <div class="paper">
+    <span class="tab">Dossier n° 2 · Scénario d’initiation</span>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-top:8px">
+      <div><h2>La fabuleuse machine du Pr. Atan</h2><div style="color:var(--muted)">Une enquête (Para)normal de Benjamin Martin · adaptation en vue subjective</div></div>
+      <span class="stamp">ÉNERGIE GRATUITE ?</span>
+    </div>
+    <div id="iStep1">
+      <p style="margin:12px 0 0">Depuis quelques semaines, une vidéo fait le buzz : un mystérieux inventeur affirme avoir trouvé une faille dans les lois de la physique. Sa machine produirait plus d’énergie qu’elle n’en consomme. Ton agence d’investigateurs t’envoie à sa rencontre, au manoir de la famille Atan.</p>
+      <h3>Choisis ton enquêteur</h3>
+      <div class="jobs" id="jobs"></div>
+      <div id="jobD" class="card" hidden></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px">
+        <button class="btn main" id="bStart" disabled style="font-size:18px;text-align:center">Ouvrir le dossier</button>
+        <a id="lnkAutre" href="#" style="color:var(--ink);font-size:15px" hidden>Choisir une autre enquête</a>
+      </div>
+      <h3>Comment jouer</h3>
+      <ul class="howto">
+        <li>Marche librement : ZQSD ou flèches, souris pour regarder, Maj pour presser le pas. Vise un point lumineux et appuie sur E (ou clique) pour examiner, parler ou agir. Échap libère la souris.</li>
+        <li>Les actions risquées se jouent aux dés : 2D6 + caractéristique. 1 à 6, échec ; 7 à 9, réussite avec un prix ; 10 et plus, réussite totale.</li>
+        <li>Repérer un sophisme, un biais ou bien utiliser ta méthode rapporte des points d’expérience. Croire sans preuve coûte des Points de Raison.</li>
+        <li>Ton téléphone (touche T) permet de faire des recherches sur le Web. Ton carnet (touche C) range indices, sources et outils de l’enquêteur.</li>
+        <li><b>Le temps est compté.</b> Le cadran en haut à gauche donne l’heure. Chaque question, chaque fouille, chaque déplacement long coûte 1 à 3 minutes : tu vois l’aiguille avancer. La course contre la montre commence tout de suite : il est 18 h 10, le direct télévisé est à <b>18 h 50</b>. La zone rouge du cadran, c’est le temps qu’il te reste.</li>
+        <li><b>Pour gagner :</b> avant que l’aiguille atteigne l’heure du direct, réponds à <b>Qui ? Comment ? Pourquoi ?</b> Si le direct commence sans toi, Paul annonce la machine au monde entier.</li>
+      </ul>
+    </div>
+    <p class="credit">D’après le scénario <b>« La fabuleuse machine du Pr. Atan »</b> et l’extension <b>« Les outils de l’enquêteur »</b> du jeu de rôle <b>(Para)normal</b> de Benjamin Martin, professeur documentaliste (<a href="https://pia.ac-paris.fr/portail/jcms/p1_3251740/-para-normal">site du jeu</a>), sous licence Creative Commons BY-NC-SA. Cette adaptation numérique est non commerciale et partagée sous la même licence.</p>
+  </div>
+</div>
+
+<div id="end" class="modal" hidden>
+  <div class="paper" role="dialog" aria-modal="true" aria-labelledby="endT">
+    <span class="tab">Dossier n° 2</span>
+    <h2 id="endT" style="margin-top:10px"></h2>
+    <div id="endBody"></div>
+    <button class="btn main" id="bAgain" style="margin-top:16px">Rejouer l’enquête</button>
+    <p class="credit">(Para)normal © Benjamin Martin, CC BY-NC-SA. Adaptation numérique non commerciale, même licence.</p>
+  </div>
+</div>
+<div id="fade"></div>

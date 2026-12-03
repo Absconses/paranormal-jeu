@@ -1,0 +1,8 @@
+.netlify/
+__pycache__/
+*.pyc
+.DS_Store
+# fichiers générés par build.py
+sources/*/index.html
+sources/*/script.js
+sources/*/site.html

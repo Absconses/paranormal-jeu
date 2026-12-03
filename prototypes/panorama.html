@@ -1,0 +1,937 @@
+<title>Le spectre de Vauclair</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: an investigation game, hushed, a little funny
+   IDEA a classified case file laid over a first-person night visit of a library
+   PICTURE the 360° library itself, full screen, lit by the player's torch
+   COLOUR night ink #0c0e13, manila #e9dcb8, stamp red #b8322a, torch amber #ffcf7a
+   TYPE Special Elite for file labels + Atkinson Hyperlegible for everything read
+   LAYOUT full-bleed scene; top bar (place, compass, sheet); dialogue sheet at bottom; notebook drawer right, full screen on phone */
+:root{color-scheme:dark;--night:#0c0e13;--ink:#1d1912;--paper:#efe4c6;--paper2:#e4d5ad;--red:#b8322a;--amber:#ffcf7a;--good:#2c7a4b;--muted:#6b604c}
+html,body{height:100%;margin:0}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--night);color:#f3ead6;font:16px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#gl.drag{cursor:grabbing}
+#gl.ptr{cursor:pointer}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(5,5,8,.6) 100%)}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease}
+#fade.on{opacity:1}
+#hs{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.hs{position:absolute;left:0;top:0;pointer-events:auto;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgba(255,233,190,.95);background:rgba(18,14,9,.6);color:#ffe9c2;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,color .15s,scale .15s}
+.hs svg{width:22px;height:22px}
+.hs::after{content:'';position:absolute;inset:-7px;border-radius:inherit;border:2px solid rgba(255,207,122,.55);animation:pulse 2.4s ease-out infinite}
+.hs.go{border-radius:12px}
+.hs.seen{opacity:.62}
+.hs.seen::after{display:none}
+.hs:hover,.hs:focus-visible,.hs.hot{background:var(--amber);color:var(--ink);scale:1.12;outline:none;opacity:1}
+.hs .lbl{position:absolute;left:50%;top:calc(100% + 9px);transform:translateX(-50%);white-space:nowrap;background:rgba(12,14,19,.92);color:#f3ead6;padding:4px 10px;border-radius:4px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .15s}
+.hs:hover .lbl,.hs:focus-visible .lbl,.hs.hot .lbl{opacity:1}
+@keyframes pulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+#top{position:fixed;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+#place{font-family:'Special Elite',monospace;font-size:20px;line-height:1.15;text-shadow:0 2px 8px #000}
+#place small{display:block;font-family:'Atkinson Hyperlegible',sans-serif;font-size:13px;opacity:.75}
+#compass{position:relative;width:min(320px,34vw);height:30px;overflow:hidden;background:rgba(12,14,19,.62);border-radius:4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+#compass::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--amber);opacity:.8}
+#compass span{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:13px;font-weight:700;color:#e9dfc8}
+#compass i{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--amber)}
+#compass i.seen{background:#8b8170}
+#sheet{justify-self:end;display:flex;gap:8px;align-items:center;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(12,14,19,.7);border:1px solid rgba(255,233,190,.25);border-radius:6px;padding:5px 10px;font-size:14px;white-space:nowrap}
+.dots{display:inline-flex;gap:3px}
+.dots b{width:10px;height:10px;border-radius:50%;background:var(--amber);display:inline-block}
+.dots b.off{background:transparent;border:1.5px solid #8b8170}
+.chip.pv .dots b{background:#e46b5b}
+.hudbtn{background:var(--paper);color:var(--ink);border:0;border-radius:6px;padding:7px 12px;min-height:36px;cursor:pointer;font-weight:700;position:relative}
+.hudbtn.ghost{background:rgba(12,14,19,.7);color:#f3ead6;border:1px solid rgba(255,233,190,.25);font-weight:400}
+.hudbtn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-size:12px;border-radius:9px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+#hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(12,14,19,.8);padding:8px 16px;border-radius:20px;font-size:15px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+#toasts{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(520px,calc(100% - 32px))}
+.toast{background:var(--paper);color:var(--ink);padding:8px 14px;border-radius:5px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.5);border-left:5px solid var(--ink);animation:tin .3s ease-out}
+.toast.xp{border-left-color:var(--good)}
+.toast.bad{border-left-color:var(--red)}
+.toast.clue{border-left-color:#b8862a}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+#talk{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(780px,calc(100% - 32px));max-height:62vh;overflow:auto;background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 14px 50px rgba(0,0,0,.65);padding:16px 18px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start}
+#tPor{width:104px;height:104px;border-radius:4px;grid-row:span 2;border:2px solid var(--ink)}
+#tHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+#tName{font-family:'Special Elite',monospace;font-size:20px}
+#tRole{font-size:14px;color:var(--muted)}
+.line{margin:2px 0 0;font-size:17px;animation:tin .25s ease-out}
+.line.d{font-style:italic}
+.line.m::before{content:'Toi : ';font-weight:700;font-style:normal}
+.line.good{border-left:4px solid var(--good);padding-left:10px}
+.line.bad{border-left:4px solid var(--red);padding-left:10px}
+.choices{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.btn{text-align:left;padding:10px 14px;border-radius:4px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:44px;line-height:1.35}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+.btn.main{background:var(--ink);color:var(--paper);align-self:flex-start;padding-inline:22px}
+.btn.main:hover,.btn.main:focus-visible{background:#3a3226}
+.btn.leave{border-style:dashed;align-self:flex-start}
+.modal{position:fixed;inset:0;background:rgba(4,5,8,.72);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.paper{background:var(--paper);color:var(--ink);border-radius:6px;width:min(760px,100%);max-height:100%;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.7);position:relative}
+.paper h2{font-family:'Special Elite',monospace;font-weight:400;font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
+.paper h3{font-family:'Special Elite',monospace;font-weight:400;font-size:20px;margin:18px 0 6px}
+.x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:22px;cursor:pointer;line-height:1}
+.x:hover{background:var(--ink);color:var(--paper)}
+#intro .paper{width:min(860px,100%);background:linear-gradient(var(--paper),var(--paper2));padding:28px clamp(18px,4vw,36px)}
+.tab{position:absolute;top:-1px;left:28px;background:var(--paper2);padding:4px 14px;font-family:'Special Elite',monospace;font-size:14px;border-radius:0 0 6px 6px}
+.stamp{display:inline-block;font-family:'Special Elite',monospace;color:var(--red);border:3px solid var(--red);padding:2px 10px;transform:rotate(-4deg);font-size:18px;letter-spacing:.04em;opacity:.85}
+.introgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-top:14px}
+.card{background:rgba(255,255,255,.35);border:1px solid rgba(29,25,18,.25);border-radius:4px;padding:12px 14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin:8px 0}
+.stats div{background:var(--ink);color:var(--paper);border-radius:4px;padding:6px 2px;font-size:13px}
+.stats b{display:block;font-size:20px}
+.howto{margin:6px 0 0;padding-left:18px}
+.howto li{margin:4px 0}
+.credit{font-size:13px;color:var(--muted);margin-top:16px;border-top:1px dashed rgba(29,25,18,.35);padding-top:10px}
+.credit a{color:inherit}
+#carnet{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--paper);color:var(--ink);box-shadow:-10px 0 40px rgba(0,0,0,.6);display:flex;flex-direction:column;z-index:4;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#carnet header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 8px}
+#carnet header h2{font-family:'Special Elite',monospace;font-weight:400;font-size:26px;margin:0}
+.ctabs{display:flex;gap:4px;padding:0 14px;border-bottom:2px solid var(--ink);overflow-x:auto}
+.ctabs button{border:0;background:var(--paper2);color:var(--ink);padding:8px 12px;border-radius:6px 6px 0 0;cursor:pointer;white-space:nowrap;min-height:40px}
+.ctabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+#cBody{flex:1;overflow:auto;padding:14px 18px}
+.cfoot{padding:12px 18px;border-top:1px solid rgba(29,25,18,.25);display:flex;gap:10px;justify-content:space-between;align-items:center}
+.clue{border-left:4px solid #b8862a;background:rgba(255,255,255,.35);padding:8px 12px;margin:0 0 10px;border-radius:0 4px 4px 0}
+.clue b{display:block}
+.clue small{color:var(--muted)}
+.piece{border:1.5px solid var(--ink);border-radius:4px;padding:10px 12px;margin:0 0 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.empty{color:var(--muted);font-style:italic}
+.meter{height:10px;background:rgba(29,25,18,.15);border-radius:5px;overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;background:var(--good)}
+#doc .paper{padding-top:26px}
+.qlist{list-style:none;padding:0;margin:12px 0}
+.qlist li{padding:6px 0 6px 28px;position:relative;font-size:15px;border-top:1px dashed rgba(29,25,18,.25)}
+.qlist li::before{position:absolute;left:4px;top:6px;font-weight:700}
+.qlist li.ok::before{content:'✓';color:var(--good)}
+.qlist li.ko::before{content:'✗';color:var(--red)}
+.qlist li.lock{color:var(--muted)}
+.qlist li.lock::before{content:'…'}
+.post{background:#fff;border-radius:10px;border:1px solid #ccc;max-width:420px;margin:6px auto 0;overflow:hidden;font-family:system-ui,sans-serif}
+.post .ph{padding:8px 12px;font-size:14px;display:flex;gap:8px;align-items:center}
+.post .av{width:30px;height:30px;border-radius:50%;background:#d9a21b}
+.post canvas{display:block;width:100%;height:auto}
+.post .pc{padding:8px 12px 10px;font-size:14px}
+.blog{background:#111;color:#eee;border-radius:6px;padding:16px;font-family:Georgia,serif}
+.blog .mast{font-family:'Special Elite',monospace;color:#c9f;letter-spacing:.04em;font-size:15px;border-bottom:1px solid #444;padding-bottom:6px;margin-bottom:10px}
+.blog h4{font-size:22px;line-height:1.2;margin:0 0 8px;color:#fff}
+.blog p{margin:6px 0;font-size:16px}
+.blog .sig{color:#999;font-size:14px}
+.index{background:#fffdf5;border:1px solid #c9bfa6;border-radius:3px;padding:14px 16px;font-family:'Special Elite',monospace;font-size:15px;line-height:1.6;background-image:repeating-linear-gradient(transparent 0 23px,#c7d7ee 23px 24px)}
+#dice .paper{width:min(440px,100%);text-align:center}
+.drow{display:flex;justify-content:center;gap:18px;margin:16px 0}
+.die{width:70px;height:70px;background:#fbf7ec;border:2px solid var(--ink);border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;box-shadow:0 4px 0 var(--ink)}
+.die i{width:12px;height:12px;border-radius:50%;background:var(--ink);place-self:center;visibility:hidden}
+.die i.on{visibility:visible}
+.die.kept{border-color:var(--red)}
+.die.roll{animation:tumble .12s linear infinite}
+@keyframes tumble{25%{transform:rotate(14deg) translateY(-6px)}75%{transform:rotate(-14deg) translateY(-3px)}}
+#dMods{font-size:15px;color:var(--muted);margin:6px 0}
+#dRes{font-size:20px;min-height:32px;font-weight:700}
+#dRes.full{color:var(--good)}
+#dRes.mixed{color:#9a6a10}
+#dRes.fail{color:var(--red)}
+#dXpL{display:inline-flex;gap:8px;align-items:center;font-size:15px;cursor:pointer;min-height:44px}
+#dXp{width:20px;height:20px}
+.opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.endstamp{font-size:clamp(20px,4vw,28px)}
+@media (max-width:640px){
+ #compass{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(280px,70vw)}
+ #toasts{top:calc(102px + env(safe-area-inset-top,0px))}
+ #place{font-size:17px}
+ #top{grid-template-columns:minmax(0,1fr) auto}
+ #place small{display:none}
+ #sheet{gap:5px}
+ .chip{padding:4px 7px;font-size:13px}
+ .hudbtn{padding:6px 9px}
+ #bSon{display:none}
+ #tPor{width:56px;height:56px;grid-row:span 1}
+ #tHead{align-self:center}
+ #tText{grid-column:1/-1}
+ #talk{max-height:66vh;padding:12px 14px 14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px)}
+ .line{font-size:16px}
+ .introgrid{grid-template-columns:minmax(0,1fr)}
+ .chip.xp{display:none}
+ #hint{white-space:normal;text-align:center;width:calc(100% - 40px)}
+}
+@media (prefers-reduced-motion:reduce){.hs::after{animation:none}.die.roll{animation:none}}
+</style>
+
+<canvas id="gl" tabindex="-1" aria-label="Vue à 360 degrés du lieu"></canvas>
+<div id="vig"></div>
+<div id="hs" role="group" aria-label="Points d’intérêt"></div>
+<div id="top">
+  <div id="place">Hall d’accueil<small>Bibliothèque de Vauclair · 20 h 58</small></div>
+  <div id="compass" aria-hidden="true"></div>
+  <div id="sheet">
+    <span class="chip" title="Points de Raison"><span>PR</span><span class="dots" id="prD"></span></span>
+    <span class="chip pv" title="Points de Vie"><span>PV</span><span class="dots" id="pvD"></span></span>
+    <span class="chip xp" title="Points d’expérience"><span>XP</span><b id="xpN">0</b></span>
+    <button class="hudbtn" id="bCarnet">Carnet<span class="badge" id="cBadge" hidden>0</span></button>
+    <button class="hudbtn ghost" id="bSon" aria-pressed="true" title="Son">Son</button>
+  </div>
+</div>
+<div id="hint">Glisse pour regarder autour de toi · clique sur les repères lumineux</div>
+<div id="toasts" aria-live="polite"></div>
+
+<section id="talk" hidden aria-live="polite">
+  <canvas id="tPor" width="208" height="208"></canvas>
+  <div id="tHead"><span id="tName"></span><span id="tRole"></span></div>
+  <p class="line" id="tText"></p>
+  <div class="choices" id="tCh"></div>
+</section>
+
+<aside id="carnet" hidden aria-label="Carnet d’enquête">
+  <header><h2>Carnet d’enquête</h2><button class="x" id="cClose" aria-label="Fermer le carnet">×</button></header>
+  <div class="ctabs" role="tablist">
+    <button role="tab" data-t="indices" aria-selected="true">Indices</button>
+    <button role="tab" data-t="pieces" aria-selected="false">Pièces à analyser</button>
+    <button role="tab" data-t="fiche" aria-selected="false">Fiche</button>
+    <button role="tab" data-t="notions" aria-selected="false">Notions</button>
+  </div>
+  <div id="cBody"></div>
+  <div class="cfoot"><span id="cCount" class="empty"></span><button class="btn main" id="bBoucler">Boucler l’enquête</button></div>
+</aside>
+
+<div id="doc" class="modal" hidden>
+  <div class="paper" role="dialog" aria-modal="true" aria-labelledby="docT">
+    <button class="x" id="docX" aria-label="Fermer">×</button>
+    <h2 id="docT"></h2>
+    <div id="docView"></div>
+    <ul class="qlist" id="docList"></ul>
+    <p class="line" id="dqText"></p>
+    <div class="opts" id="dqCh"></div>
+  </div>
+</div>
+
+<div id="dice" class="modal" hidden>
+  <div class="paper" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <h2 id="dTitle">Test</h2>
+    <p id="dDesc" style="margin:0"></p>
+    <div id="dMods"></div>
+    <label id="dXpL"><input type="checkbox" id="dXp"> Dépenser 1 point d’expérience (+1)</label>
+    <div class="drow"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
+    <div id="dRes" aria-live="polite"></div>
+    <p style="font-size:13px;color:var(--muted);margin:4px 0 12px">1 à 6 : échec · 7 à 9 : réussite avec un prix · 10 et plus : réussite totale</p>
+    <button class="btn main" id="dGo" style="align-self:center;margin:0 auto">Lancer les dés</button>
+  </div>
+</div>
+
+<div id="intro" class="modal">
+  <div class="paper">
+    <span class="tab">Dossier n° 1 · Classé</span>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-top:8px">
+      <div><h2>Le spectre de Vauclair</h2><div style="color:var(--muted)">Une enquête (Para)normal · démo en vue panoramique</div></div>
+      <span class="stamp">PARANORMAL ?</span>
+    </div>
+    <div class="introgrid">
+      <div>
+        <h3 style="margin-top:4px">Ordre de mission</h3>
+        <p style="margin:0">Mardi 25 novembre, 20 h 58. Depuis trois semaines, une « Dame blanche » hanterait la bibliothèque municipale de Vauclair. Une photo a fait 12 000 partages. Le <i>Courrier de Vauclair</i> t’envoie sur place : ta rédaction veut un article, ta déontologie t’interdit de publier un fait que tu n’as pas vérifié.</p>
+        <p style="margin:8px 0 0"><b>Ton objectif :</b> répondre à <b>Qui ? Comment ? Pourquoi ?</b></p>
+        <h3>Comment jouer</h3>
+        <ul class="howto">
+          <li>Glisse (ou flèches du clavier) pour regarder à 360°. Clique sur les repères pour te déplacer, examiner ou parler.</li>
+          <li>Les indices vont dans ton carnet (touche C). Repérer un biais ou un sophisme dans les pièces à analyser rapporte des points d’expérience.</li>
+          <li>Les actions risquées se jouent aux dés : 2D6 + caractéristique.</li>
+          <li>Céder au sensationnel ou à la peur coûte des Points de Raison. À zéro, tu quittes l’enquête.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card">
+          <b style="font-family:'Special Elite',monospace;font-size:18px">Fiche : journaliste</b>
+          <div class="stats"><div><b>+1</b>Cool</div><div><b>+1</b>Charmeur</div><div><b>0</b>Coriace</div><div><b>+1</b>Futé</div></div>
+          <div style="font-size:15px">2 Points de Raison · 2 Points de Vie</div>
+          <p style="font-size:14px;margin:8px 0 0">Ta méthode : recherches documentaires et terrain. Tu questionnes les témoins et tu vérifies avant de publier.</p>
+        </div>
+        <button class="btn main" id="bStart" style="margin-top:16px;width:100%;text-align:center;font-size:18px">Ouvrir le dossier</button>
+      </div>
+    </div>
+    <p class="credit">D’après <b>(Para)normal, le jeu de rôle pour entraîner son esprit critique</b> de Benjamin Martin, professeur documentaliste (<a href="https://pia.ac-paris.fr/portail/jcms/p1_3251740/-para-normal">règles et scénario d’initiation</a>), sous licence Creative Commons BY-NC-SA. Cette adaptation numérique est non commerciale et partagée sous la même licence. Enquête, lieux et personnages sont fictifs.</p>
+  </div>
+</div>
+
+<div id="end" class="modal" hidden>
+  <div class="paper" role="dialog" aria-modal="true" aria-labelledby="endT">
+    <span class="tab">Dossier n° 1</span>
+    <h2 id="endT" style="margin-top:10px"></h2>
+    <div id="endBody"></div>
+    <button class="btn main" id="bAgain" style="margin-top:16px">Rejouer l’enquête</button>
+    <p class="credit">(Para)normal © Benjamin Martin, CC BY-NC-SA. Adaptation numérique non commerciale, même licence.</p>
+  </div>
+</div>
+<div id="fade"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const PI=Math.PI,TAU=PI*2;
+let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const srand=s=>{seed=s};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- canvas painting helpers (units: metres) ---------- */
+function hex(c){c=c.replace('#','');return [0,2,4].map(i=>parseInt(c.substr(i,2),16))}
+function shade(c,a){const[r,g,b]=hex(c);const f=v=>Math.round(a<0?v*(1+a):v+(255-v)*a);return `rgb(${f(r)},${f(g)},${f(b)})`}
+function mk(w,h,ppm){const c=document.createElement('canvas');c.width=Math.round(w*ppm);c.height=Math.round(h*ppm);const x=c.getContext('2d');x.scale(ppm,ppm);return{c,x}}
+function rr(x,X,Y,W,H,r){x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+function T(x,s,X,Y,size,o={}){x.save();x.translate(X,Y);if(o.rot)x.rotate(o.rot);if(o.flip)x.scale(-1,1);x.scale(.01,.01);x.font=`${o.w||400} ${size*100}px ${o.f||'Georgia,serif'}`;x.fillStyle=o.c||'#222';x.textAlign=o.a||'center';x.textBaseline='middle';if(o.max)x.fillText(s,0,0,o.max*100);else x.fillText(s,0,0);x.restore()}
+function shadowBox(x,X,Y,W,H){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(X+.04,Y+.05,W,H)}
+const BOOK=['#6b1d1d','#1f3b2c','#1d2a4a','#7a5a1e','#4a2f1d','#2b2b2b','#8c7a5b','#5b2a3c','#2f4f4f','#9b3d23','#3d3a5c','#b08d4a'];
+
+function wallBase(x,w,h,o){
+  const p=o.paper;let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,shade(p,-.5));g.addColorStop(.45,p);g.addColorStop(1,shade(p,-.3));x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle='rgba(0,0,0,.07)';for(let i=.15;i<w;i+=.32)for(let j=.3;j<h;j+=.42){x.beginPath();x.moveTo(i,j-.07);x.lineTo(i+.045,j);x.lineTo(i,j+.07);x.lineTo(i-.045,j);x.fill()}
+  const d=o.dado??1,wd=o.wood||'#4a2e1c';
+  if(d>0){x.fillStyle=wd;x.fillRect(0,h-d,w,d);x.fillStyle=shade(wd,.15);x.fillRect(0,h-d-.06,w,.07);
+    x.lineWidth=.02;for(let i=.08;i<w-.3;i+=.9){x.strokeStyle='rgba(0,0,0,.4)';x.strokeRect(i+.06,h-d+.12,.76,d-.36);x.strokeStyle='rgba(255,230,190,.09)';x.strokeRect(i+.085,h-d+.145,.76,d-.36)}}
+  x.fillStyle=shade(wd,-.4);x.fillRect(0,h-.14,w,.14);
+  x.fillStyle=o.trim||'#bfb39a';x.fillRect(0,0,w,.17);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,.17,w,.035);
+}
+function corners(x,w,h,k=.55){let g=x.createLinearGradient(0,0,w,0);const e=Math.min(.12,1.4/w);g.addColorStop(0,`rgba(0,0,0,${k})`);g.addColorStop(e,'rgba(0,0,0,0)');g.addColorStop(1-e,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${k})`);x.fillStyle=g;x.fillRect(0,0,w,h);
+  g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.2,'rgba(0,0,0,0)');g.addColorStop(.92,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.3)');x.fillStyle=g;x.fillRect(0,0,w,h)}
+function shelf(x,X,Y,W,H,s,o={}){
+  srand(s);const wood=o.wood||'#3b2416',fr=.07,rows=o.rows||Math.max(2,Math.round((H-.15)/.4)),rh=(H-fr*1.5)/rows;
+  shadowBox(x,X,Y,W,H);x.fillStyle=wood;x.fillRect(X,Y,W,H);
+  for(let r=0;r<rows;r++){const ry=Y+fr+r*rh,ih=rh-.045;x.fillStyle='#140c07';x.fillRect(X+fr,ry,W-2*fr,ih);
+    let bx=X+fr+.01;while(bx<X+W-fr-.03){let bw=.024+rnd()*.045;if(bx+bw>X+W-fr)bw=X+W-fr-bx;if(rnd()<.04&&!o.full){bx+=bw*1.5;continue}
+      const bh=ih*(.62+rnd()*.33),col=BOOK[(rnd()*BOOK.length)|0],by=ry+ih-bh;x.fillStyle=col;x.fillRect(bx,by,bw-.004,bh);
+      x.fillStyle='rgba(222,186,96,.6)';x.fillRect(bx,by+bh*.12,bw-.004,.009);x.fillRect(bx,by+bh*.82,bw-.004,.009);
+      if(rnd()<.35){x.fillStyle='rgba(240,226,190,.55)';x.fillRect(bx+bw*.22,by+bh*.4,bw*.5,bh*.14)}
+      x.fillStyle='rgba(255,255,255,.09)';x.fillRect(bx,by,.006,bh);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(bx+bw-.01,by,.006,bh);bx+=bw}
+    const g=x.createLinearGradient(0,ry,0,ry+.14);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(X+fr,ry,W-2*fr,.14);
+    x.fillStyle=shade(wood,.18);x.fillRect(X+fr*.6,ry+ih,W-fr*1.2,.045)}
+  x.fillStyle=shade(wood,.12);x.fillRect(X,Y,W,.06);
+  if(o.label){x.fillStyle='#c9a55a';x.fillRect(X+W/2-.32,Y+.005,.64,.05);T(x,o.label,X+W/2,Y+.031,.04,{c:'#2a1c10',w:700,f:'Georgia,serif'})}
+}
+function sky(x,X,Y,W,H,o={}){const g=x.createLinearGradient(0,Y,0,Y+H);g.addColorStop(0,'#08111f');g.addColorStop(1,o.low||'#1c2b45');x.fillStyle=g;x.fillRect(X,Y,W,H);
+  if(o.moon){const m=x.createRadialGradient(o.moon[0],o.moon[1],.02,o.moon[0],o.moon[1],.7);m.addColorStop(0,'rgba(230,238,255,1)');m.addColorStop(.12,'rgba(210,225,255,.9)');m.addColorStop(.14,'rgba(150,175,230,.35)');m.addColorStop(1,'rgba(80,110,170,0)');x.fillStyle=m;x.fillRect(X,Y,W,H)}
+  srand(o.s||7);x.fillStyle='#0b0f18';let bx=X;while(bx<X+W){const bw=.3+rnd()*.6,bh=.25+rnd()*.7;x.fillRect(bx,Y+H-bh,bw,bh);if(rnd()<.5){x.beginPath();x.moveTo(bx,Y+H-bh);x.lineTo(bx+bw/2,Y+H-bh-.2);x.lineTo(bx+bw,Y+H-bh);x.fill()}
+    x.fillStyle='rgba(243,198,107,.85)';for(let k=0;k<3;k++)if(rnd()<.45)x.fillRect(bx+.06+rnd()*(bw-.15),Y+H-bh+.08+rnd()*(bh-.2),.06,.07);x.fillStyle='#0b0f18';bx+=bw}
+  if(o.rain){x.strokeStyle='rgba(190,210,255,.22)';x.lineWidth=.006;for(let i=0;i<W*40;i++){const rx=X+rnd()*W,ry=Y+rnd()*H;x.beginPath();x.moveTo(rx,ry);x.lineTo(rx-.02,ry+.12);x.stroke()}}}
+function archWindow(x,X,Y,W,H,o={}){
+  const path=()=>{x.beginPath();x.moveTo(X,Y+H);x.lineTo(X,Y+W/2);x.arc(X+W/2,Y+W/2,W/2,PI,0);x.lineTo(X+W,Y+H);x.closePath()};
+  x.save();path();x.fillStyle='#2a2018';x.lineWidth=.16;x.strokeStyle='#3a2a1d';x.stroke();x.clip();sky(x,X,Y,W,H,o);x.restore();
+  x.strokeStyle=o.frame||'#2c241d';x.lineWidth=.06;path();x.stroke();x.lineWidth=.035;
+  x.beginPath();x.moveTo(X+W/2,Y);x.lineTo(X+W/2,Y+H);for(let k=1;k<4;k++){const yy=Y+W/2+(H-W/2)*k/4;x.moveTo(X,yy);x.lineTo(X+W,yy)}x.moveTo(X,Y+W/2);x.lineTo(X+W,Y+W/2);x.stroke();
+  x.fillStyle='#6e5a46';x.fillRect(X-.12,Y+H,W+.24,.1);x.fillStyle='rgba(0,0,0,.4)';x.fillRect(X-.12,Y+H+.1,W+.24,.04)}
+function rectWindow(x,X,Y,W,H,o={}){x.fillStyle='#2b241c';x.fillRect(X-.08,Y-.08,W+.16,H+.16);x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();sky(x,X,Y,W,H,o);x.restore();
+  x.strokeStyle='#2b241c';x.lineWidth=.045;x.beginPath();x.moveTo(X+W/2,Y);x.lineTo(X+W/2,Y+H);x.moveTo(X,Y+H/2);x.lineTo(X+W,Y+H/2);x.stroke();x.fillStyle='#6e5a46';x.fillRect(X-.12,Y+H+.06,W+.24,.08)}
+function curtain(x,X,Y,W,H,col,o={}){const n=Math.max(4,Math.round(W/.14));for(let i=0;i<n;i++){const fx=X+i*W/n,g=x.createLinearGradient(fx,0,fx+W/n,0);g.addColorStop(0,shade(col,-.45));g.addColorStop(.5,o.sheer?col:shade(col,.12));g.addColorStop(1,shade(col,-.45));x.globalAlpha=o.alpha||1;x.fillStyle=g;x.fillRect(fx,Y,W/n+.003,H);x.globalAlpha=1}
+  if(!o.sheer){x.fillStyle=shade(col,-.2);x.fillRect(X-.03,Y-.08,W+.06,.1);x.fillStyle='#b08d4a';x.fillRect(X-.06,Y-.12,W+.12,.04)}}
+function door(x,X,Y,W,H,o={}){x.fillStyle='#2a1a10';x.fillRect(X-.1,Y-.1,W+.2,H+.1);const wd=o.wood||'#5a3a22';x.fillStyle=wd;x.fillRect(X,Y,W,H);
+  x.lineWidth=.025;for(const[px,py,pw,ph]of[[.12,.15,.36,.32],[.52,.15,.36,.32],[.12,.55,.36,.38],[.52,.55,.36,.38]]){x.strokeStyle='rgba(0,0,0,.45)';x.strokeRect(X+W*px,Y+H*py,W*pw,H*ph);x.strokeStyle='rgba(255,230,190,.12)';x.strokeRect(X+W*px+.015,Y+H*py+.015,W*pw,H*ph)}
+  x.fillStyle='#c9a55a';x.beginPath();x.arc(X+W*.86,Y+H*.52,.035,0,TAU);x.fill();
+  if(o.sign){x.fillStyle='#e9e1cc';x.fillRect(X+W/2-.3,Y+H*.06-.04,.6,.12);T(x,o.sign,X+W/2,Y+H*.06+.02,.055,{c:'#222',w:700,f:'Arial,sans-serif',max:.56})}
+  const g=x.createLinearGradient(X,0,X+W,0);g.addColorStop(0,'rgba(0,0,0,.25)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.25)');x.fillStyle=g;x.fillRect(X,Y,W,H)}
+function clock(x,X,Y,r,hh,mm){x.fillStyle='#3b2a1a';x.beginPath();x.arc(X,Y,r*1.12,0,TAU);x.fill();x.fillStyle='#efe6cf';x.beginPath();x.arc(X,Y,r,0,TAU);x.fill();
+  x.strokeStyle='#222';for(let i=0;i<12;i++){const a=i/12*TAU;x.lineWidth=i%3?.012:.025;x.beginPath();x.moveTo(X+Math.sin(a)*r*.82,Y-Math.cos(a)*r*.82);x.lineTo(X+Math.sin(a)*r*.95,Y-Math.cos(a)*r*.95);x.stroke()}
+  const ha=((hh%12)+mm/60)/12*TAU,ma=mm/60*TAU;x.lineCap='round';x.lineWidth=.035;x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.sin(ha)*r*.5,Y-Math.cos(ha)*r*.5);x.stroke();x.lineWidth=.022;x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.sin(ma)*r*.78,Y-Math.cos(ma)*r*.78);x.stroke();x.lineCap='butt'}
+function paperLines(x,X,Y,W,n,col='rgba(40,40,40,.55)',lh=.04){x.fillStyle=col;srand(n*13+3);for(let i=0;i<n;i++)x.fillRect(X,Y+i*lh,W*(.55+rnd()*.45),lh*.35)}
+function woodCanvas(col,s=3){const{c,x}=mk(1,1,256);x.fillStyle=col;x.fillRect(0,0,1,1);srand(s);for(let i=0;i<60;i++){x.strokeStyle=`rgba(0,0,0,${.05+rnd()*.12})`;x.lineWidth=.002+rnd()*.006;const y=rnd();x.beginPath();x.moveTo(0,y);x.bezierCurveTo(.3,y+rnd()*.04-.02,.6,y+rnd()*.04-.02,1,y);x.stroke()}return c}
+
+/* ---------- characters ---------- */
+const LOOK={
+  odile:{skin:'#e9c4a8',hair:'bun',hairC:'#c9c4bc',top:'#7a2335',inner:'#efe6d2',skirt:'#3a3a44',legs:'#4a3a38',shoes:'#2a1e18',glasses:'round',scarf:'#c9a227',brow:'worried',bg:'#3b2a33'},
+  ines:{skin:'#8d5a3b',hair:'curly',hairC:'#1e130d',top:'#d9a21b',pants:'#2e4a7a',shoes:'#f2f2f2',phone:true,hood:true,brow:'up',bg:'#2b3a4f'},
+  maxime:{skin:'#f0caa8',hair:'beanie',hairC:'#6b4a2e',hat:'#a4472b',top:'#4d5a36',inner:'#d8d4c8',pants:'#25262c',shoes:'#3a2a20',glasses:'square',parka:true,lanyard:true,brow:'nervous',bg:'#2f3a2b'},
+  adele:{skin:'#e6c3a5',hair:'bun',hairC:'#3b2a1e',top:'#1d2230',inner:'#e9e2d0',collar:true,brow:'calm'}
+};
+function drawPerson(x,p){
+  const cx=.25,ol='#1b140f';x.lineJoin='round';x.lineCap='round';x.lineWidth=.006;x.strokeStyle=ol;
+  const B=()=>x.beginPath(),F=c=>{x.fillStyle=c;x.fill();x.stroke()},E=(X,Y,a,b)=>{B();x.ellipse(X,Y,a,b,0,0,TAU)};
+  if(p.hair==='curly'){x.fillStyle=p.hairC;for(let i=0;i<=16;i++){const a=PI*.85+i/16*PI*1.3;E(cx+Math.cos(a)*.072,.118+Math.sin(a)*.078,.034,.034);x.fill()}for(const s of[-1,1]){E(cx+s*.07,.17,.03,.04);x.fill()}}
+  if(p.hair==='bun'){E(cx,.108,.069,.08);F(p.hairC);E(cx,.03,.032,.028);F(p.hairC)}
+  if(p.hood){E(cx,.205,.095,.045);F(shade(p.top,-.2))}
+  if(p.skirt){B();rr(x,cx-.058,.7,.04,.26,.015);F(p.legs);B();rr(x,cx+.018,.7,.04,.26,.015);F(p.legs)}
+  else if(p.pants){B();rr(x,cx-.078,.54,.072,.42,.02);F(p.pants);B();rr(x,cx+.006,.54,.072,.42,.02);F(p.pants)}
+  if(p.shoes){E(cx-.05,.963,.052,.022);F(p.shoes);E(cx+.05,.963,.052,.022);F(p.shoes)}
+  if(p.skirt){B();x.moveTo(cx-.088,.5);x.lineTo(cx+.088,.5);x.lineTo(cx+.12,.75);x.quadraticCurveTo(cx,.775,cx-.12,.75);x.closePath();F(p.skirt)}
+  const bot=p.parka?.62:p.skirt?.56:.58;
+  if(!p.phone){B();rr(x,cx-.17,.225,.052,.33,.026);F(shade(p.top,-.08))}
+  B();rr(x,cx+.118,.225,.052,p.phone?.17:.33,.026);F(shade(p.top,-.08));
+  B();x.moveTo(cx-.065,.198);x.quadraticCurveTo(cx-.13,.205,cx-.138,.27);x.lineTo(cx-.125,bot);x.quadraticCurveTo(cx,bot+.02,cx+.125,bot);x.lineTo(cx+.138,.27);x.quadraticCurveTo(cx+.13,.205,cx+.065,.198);x.closePath();F(p.top);
+  if(p.parka||p.inner&&!p.collar&&p.hair==='bun'){B();x.moveTo(cx-.035,.205);x.lineTo(cx+.035,.205);x.lineTo(cx+(p.parka?.04:.0),p.parka?bot:.33);x.lineTo(cx-(p.parka?.04:.0),p.parka?bot:.33);x.closePath();F(p.inner)}
+  if(p.parka){x.lineWidth=.003;B();x.moveTo(cx-.042,.21);x.lineTo(cx-.044,bot);x.moveTo(cx+.042,.21);x.lineTo(cx+.044,bot);x.stroke();x.lineWidth=.006;B();rr(x,cx-.12,.42,.055,.05,.01);F(shade(p.top,-.15));B();rr(x,cx+.065,.42,.055,.05,.01);F(shade(p.top,-.15))}
+  if(p.hood){B();rr(x,cx-.06,.45,.12,.065,.02);F(shade(p.top,-.12));x.lineWidth=.004;B();x.moveTo(cx-.02,.21);x.lineTo(cx-.022,.3);x.moveTo(cx+.02,.21);x.lineTo(cx+.022,.3);x.stroke();x.lineWidth=.006}
+  if(p.hair==='bun'&&p.inner&&!p.collar){x.fillStyle='#e8d9a8';for(let i=0;i<4;i++){E(cx+.012,.36+i*.05,.006,.006);x.fill()}}
+  if(p.lanyard){x.lineWidth=.004;x.strokeStyle='#c0392b';B();x.moveTo(cx-.03,.205);x.lineTo(cx-.005,.34);x.lineTo(cx+.03,.205);x.stroke();x.strokeStyle=ol;x.lineWidth=.006;B();rr(x,cx-.022,.335,.035,.045,.006);F('#e9e9e9')}
+  if(!p.phone){E(cx-.144,.565,.022,.024);F(p.skin)}
+  if(p.phone){B();x.moveTo(cx+.145,.39);x.lineTo(cx+.07,.37);x.lineWidth=.048;x.strokeStyle=ol;x.stroke();x.lineWidth=.04;x.strokeStyle=shade(p.top,-.08);x.stroke();x.lineWidth=.006;x.strokeStyle=ol;
+    B();rr(x,cx+.03,.315,.04,.07,.006);F('#16181d');x.fillStyle='rgba(140,190,255,.6)';x.fillRect(cx+.036,.323,.028,.05);E(cx+.06,.37,.02,.022);F(p.skin)}
+  else{E(cx+.144,.565,.022,.024);F(p.skin)}
+  B();rr(x,cx-.022,.16,.044,.055,.01);F(shade(p.skin,-.1));
+  if(p.collar){B();x.moveTo(cx-.045,.2);x.lineTo(cx+.045,.2);x.lineTo(cx+.03,.165);x.lineTo(cx-.03,.165);x.closePath();F(p.inner)}
+  if(p.scarf){B();x.moveTo(cx-.06,.195);x.quadraticCurveTo(cx,.235,cx+.06,.195);x.lineTo(cx+.055,.215);x.quadraticCurveTo(cx,.26,cx-.055,.215);x.closePath();F(p.scarf);B();rr(x,cx+.02,.22,.03,.11,.01);F(shade(p.scarf,-.1))}
+  E(cx-.062,.122,.012,.018);F(p.skin);E(cx+.062,.122,.012,.018);F(p.skin);
+  E(cx,.115,.06,.072);F(p.skin);
+  x.fillStyle=p.hairC;
+  if(p.hair==='bun'){B();x.moveTo(cx-.062,.115);x.quadraticCurveTo(cx-.065,.035,cx,.038);x.quadraticCurveTo(cx+.068,.038,cx+.062,.115);x.quadraticCurveTo(cx+.05,.07,cx+.005,.07);x.quadraticCurveTo(cx-.045,.07,cx-.062,.115);x.fill();x.stroke()}
+  if(p.hair==='curly'){for(let i=0;i<7;i++){E(cx-.05+i*.017,.06+Math.sin(i*1.3)*.006,.022,.02);x.fill()}}
+  if(p.hair==='beanie'){B();x.moveTo(cx-.064,.13);x.lineTo(cx-.062,.1);x.lineTo(cx-.045,.105);x.lineTo(cx-.05,.135);x.fill();B();x.moveTo(cx+.064,.13);x.lineTo(cx+.062,.1);x.lineTo(cx+.045,.105);x.lineTo(cx+.05,.135);x.fill();
+    B();x.moveTo(cx-.07,.09);x.quadraticCurveTo(cx-.068,.01,cx,.01);x.quadraticCurveTo(cx+.068,.01,cx+.07,.09);x.closePath();F(p.hat);B();rr(x,cx-.074,.07,.148,.03,.01);F(shade(p.hat,-.2))}
+  x.fillStyle=ol;E(cx-.022,.118,.0065,.009);x.fill();E(cx+.022,.118,.0065,.009);x.fill();x.fillStyle='#fff';E(cx-.02,.115,.002,.002);x.fill();E(cx+.024,.115,.002,.002);x.fill();
+  x.lineWidth=.004;B();const by={worried:[.1,.094],up:[.096,.096],nervous:[.098,.093],calm:[.099,.099]}[p.brow||'calm'];
+  x.moveTo(cx-.034,by[0]);x.lineTo(cx-.012,by[1]);x.moveTo(cx+.034,by[0]);x.lineTo(cx+.012,by[1]);x.stroke();
+  x.lineWidth=.003;B();x.moveTo(cx+.003,.122);x.quadraticCurveTo(cx-.008,.136,cx+.004,.138);x.stroke();
+  x.lineWidth=.004;B();if(p.brow==='nervous'){x.moveTo(cx-.014,.155);x.lineTo(cx-.004,.152);x.lineTo(cx+.006,.156);x.lineTo(cx+.014,.153)}else if(p.brow==='worried'){x.arc(cx,.16,.012,PI*1.15,PI*1.85)}else{x.arc(cx,.145,.014,PI*.2,PI*.8)}x.stroke();
+  x.fillStyle='rgba(220,90,80,.18)';E(cx-.035,.138,.012,.008);x.fill();E(cx+.035,.138,.012,.008);x.fill();
+  if(p.glasses){x.lineWidth=.0035;B();if(p.glasses==='round'){x.arc(cx-.022,.118,.016,0,TAU);x.moveTo(cx+.038,.118);x.arc(cx+.022,.118,.016,0,TAU)}else{rr(x,cx-.04,.106,.034,.025,.005);rr(x,cx+.006,.106,.034,.025,.005)}x.moveTo(cx-.006,.116);x.lineTo(cx+.006,.116);x.stroke()}
+  x.lineWidth=.006;
+  x.save();x.globalCompositeOperation='source-atop';const g=x.createLinearGradient(0,0,.5,0);g.addColorStop(0,'rgba(0,0,0,.32)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(255,225,180,.1)');x.fillStyle=g;x.fillRect(0,0,.5,1);
+  const g2=x.createLinearGradient(0,.5,0,1);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,.3)');x.fillStyle=g2;x.fillRect(0,.5,.5,.5);x.restore()}
+function personCanvas(p){const c=document.createElement('canvas');c.width=256;c.height=512;const x=c.getContext('2d');x.scale(512,512);drawPerson(x,p);return c}
+function drawPortrait(cv,p){const x=cv.getContext('2d'),k=cv.width/.24;x.setTransform(1,0,0,1,0,0);x.fillStyle=p.bg||'#333';x.fillRect(0,0,cv.width,cv.height);
+  const g=x.createRadialGradient(cv.width*.5,cv.height*.4,10,cv.width*.5,cv.height*.5,cv.width*.7);g.addColorStop(0,'rgba(255,220,160,.25)');g.addColorStop(1,'rgba(0,0,0,.3)');x.fillStyle=g;x.fillRect(0,0,cv.width,cv.height);
+  x.setTransform(k,0,0,k,-.13*k,.01*k);drawPerson(x,p);x.setTransform(1,0,0,1,0,0)}
+function ghostCanvas(){const c=document.createElement('canvas');c.width=256;c.height=512;const x=c.getContext('2d');
+  try{x.filter='blur(7px)'}catch(e){}
+  x.fillStyle='rgba(225,238,255,.95)';x.beginPath();x.ellipse(128,112,38,46,0,0,TAU);x.fill();
+  x.beginPath();x.moveTo(90,160);x.quadraticCurveTo(128,140,166,160);x.quadraticCurveTo(200,300,214,470);for(let i=0;i<=6;i++)x.quadraticCurveTo(200-i*28,(i%2?440:490),186-i*28,470);x.quadraticCurveTo(56,300,90,160);x.fill();
+  try{x.filter='blur(5px)'}catch(e){}
+  x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.ellipse(112,108,9,7,0,0,TAU);x.ellipse(146,108,9,7,0,0,TAU);x.fill();x.beginPath();x.ellipse(129,140,7,9,0,0,TAU);x.fill();
+  try{x.filter='none'}catch(e){}x.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<512;y+=6)x.fillRect(0,y,256,2);return c}
+
+/* ---------- story data ---------- */
+const NOTIONS={
+  popularite:{t:'Appel à la popularité',l:'Sophismes',d:'Prétendre que quelque chose est vrai parce que beaucoup de gens sont d’accord.'},
+  inexplique:{t:'Inexpliqué n’est pas inexplicable',l:'Démarche zététique',d:'Une absence d’explication n’est jamais la preuve du surnaturel, seulement de notre incapacité du moment à comprendre.'},
+  origine:{t:'L’origine de l’information',l:'Démarche zététique · Repérer une image truquée',d:'« D’où vient l’information ? » et « Qui la rapporte ? ». On retrouve l’image d’origine, sa date et son contexte avant de la juger.'},
+  fait:{t:'S’assurer du fait avant de chercher la cause',l:'Démarche zététique',d:'Comme pour la dent d’or de 1593 : on vérifie ce qui s’est réellement passé avant d’échafauder des explications.'},
+  ignorance:{t:'Appel à l’ignorance',l:'Sophismes',d:'Une opinion n’est pas vraie simplement parce qu’on n’a pas prouvé le contraire. La charge de la preuve revient à celui qui affirme.'},
+  autorite:{t:'Argument d’autorité',l:'Sophismes · Rhétorique',d:'Donner de la valeur à un propos à cause de son origine plutôt que de son contenu. Des « experts » sans nom sont invérifiables.'},
+  conditionnel:{t:'Les titres au conditionnel',l:'Journalisme',d:'« Une présence hanterait… » : remplace le conditionnel par « si ça se trouve » pour voir ce que vaut vraiment le titre.'},
+  pareidolie:{t:'Paréidolie',l:'Psychologie et croyance',d:'Illusion qui nous fait voir des visages ou des formes familières dans un nuage, de la fumée, une tache d’encre.'},
+  confirmation:{t:'Biais de confirmation',l:'Psychologie et recherche d’informations',d:'Nous gardons les informations qui vont dans le sens de nos croyances et ignorons celles qui les contredisent.'},
+  recoupement:{t:'Recouper ses sources',l:'Journalisme · méthode du journaliste',d:'La confiance n’exclut pas le contrôle : on vérifie une information en la confrontant à d’autres sources, indépendantes.'},
+  desinfo:{t:'Désinformation et mésinformation',l:'Journalisme',d:'Désinformer, c’est diffuser volontairement des informations fausses. Mésinformer, c’est relayer du faux sans le savoir.'},
+  surenchere:{t:'La surenchère médiatique',l:'Journalisme',d:'La tendance à sensationnaliser l’information. La déontologie interdit de rapporter un fait faux ou non vérifié.'},
+  observation:{t:'Observer avant d’interpréter',l:'Repérer une image truquée',d:'Une image qui scintille, des bords nets, des lignes : regarder les détails avant de conclure.'}
+};
+const CLUES={
+  affiche:['Fermeture votée le 12 décembre','Le conseil municipal vote la fermeture de la bibliothèque le 12 décembre. Une pétition circule à l’accueil.','Hall'],
+  heure:['Les apparitions : vers 21 h','Selon Odile, la Dame blanche apparaît le soir, vers 21 heures, devant la fenêtre du fonds ancien.','Odile'],
+  nocturnes:['Seulement le mardi et le jeudi','Les apparitions ont lieu les soirs de nocturne : mardi et jeudi. Les autres soirs, rien.','Odile'],
+  frequentation:['La fréquentation a triplé','Depuis la photo, la bibliothèque a trois fois plus de visiteurs. La télé régionale a appelé.','Odile'],
+  maxime_ferme:['Maxime ferme les soirs de nocturne','Odile ferme d’habitude. Les soirs de nocturne, c’est Maxime, le volontaire en service civique.','Odile'],
+  blog_rapide:['Le blog a repris la photo en dix minutes','L’Œil de Vauclair a relayé la photo d’Inès dix minutes après sa publication, alors qu’elle n’avait presque pas d’abonnés.','Inès'],
+  blog_initie:['Le blog connaît des détails de l’intérieur','Le blog savait que les livres tombent toujours de la même étagère, un détail que seul le personnel connaissait.','Inès'],
+  blog_recent:['Le blog a moins d’un mois','D’après un flyer du hall, L’Œil de Vauclair a été créé le 2 novembre, deux jours avant la première apparition.','Hall'],
+  exif:['Photo originale : mardi 4 novembre, 21 h 04','Le fichier original d’Inès : pris le mardi 4 novembre à 21 h 04 depuis le trottoir d’en face. Aucune retouche détectée.','Inès'],
+  courant:['Le loquet de la fenêtre est cassé','Un courant d’air glacé passe par la fenêtre du fonds ancien et fait onduler le voilage. Voilà le « froid surnaturel ».','Fonds ancien'],
+  livres:['Les livres tombés viennent de la poésie','Tous les livres par terre viennent de l’étagère de poésie, tombés vers l’avant, comme poussés de l’intérieur.','Fonds ancien'],
+  minuteur:['Un minuteur réglé de 21 h 00 à 21 h 15','Au pied de l’étagère de poésie, une multiprise programmable. Un câble fin grimpe vers les rayonnages.','Fonds ancien'],
+  faisceau:['Un faisceau part de l’étagère','De la poussière scintille dans un mince faisceau lumineux qui va de l’étagère de poésie jusqu’au voilage.','Fonds ancien'],
+  scintille:['La silhouette scintille comme un écran','La Dame blanche a des bords nets et de fines lignes horizontales, comme une image projetée.','Fonds ancien'],
+  projecteur:['Un mini vidéoprojecteur caché','Derrière les recueils de poésie : un mini vidéoprojecteur tourné vers le voilage. Sur la carte mémoire, un fichier « dame_blanche_v3.mp4 ».','Fonds ancien'],
+  adele:['Adèle Marchand, morte à 94 ans','La « Dame blanche » serait Adèle Marchand, bibliothécaire de 1921 à 1952. Elle s’est éteinte paisiblement à 94 ans. Rien de tragique.','Fonds ancien'],
+  marque_page:['Un marque-page du blog','Dans le recueil ouvert, un marque-page neuf : « L’Œil de Vauclair, le blog qui voit l’invisible », imprimé comme les flyers du hall.','Fonds ancien'],
+  planning:['Planning : Maxime seul le mardi et le jeudi','Depuis le 3 novembre, Maxime assure seul la fermeture les soirs de nocturne.','Bureau'],
+  emballage:['Un emballage de vidéoprojecteur','Dans la corbeille du bureau : la boîte d’un mini vidéoprojecteur et un ticket de caisse du 28 octobre.','Bureau'],
+  calendrier:['« Il faut que ça marche ! »','Sur le calendrier du bureau, le 12 décembre est entouré : « VOTE ». Au feutre : « Il faut que ça marche ! »','Bureau'],
+  admin:['Maxime administre le blog','Sur l’écran de Maxime, un onglet ouvert : « Administration · L’Œil de Vauclair · connecté ».','Bureau'],
+  recoup:['Recoupement : 21 h 04','La photo d’Inès (21 h 04) tombe pile dans la plage du minuteur (21 h 00 à 21 h 15).','Déduction'],
+  aveux:['Les aveux de Maxime','Maxime a tout organisé, et il tient aussi le blog L’Œil de Vauclair, pour attirer l’attention avant le vote.','Bureau']
+};
+const EVIDENCE=['projecteur','emballage','admin','marque_page','planning','calendrier','blog_initie','minuteur'];
+
+const fresh=()=>({room:'hall',clues:[],pieces:[],ans:{},notions:[],xp:0,pr:2,pv:2,seen:{},f:{},over:false,unread:0});
+let S=fresh();
+const has=id=>S.clues.includes(id);
+const evidenceN=()=>EVIDENCE.filter(has).length;
+
+const NPC={
+  odile:{name:'Odile Ferrand',role:'bibliothécaire, 61 ans',look:LOOK.odile,
+    greet:[{n:'Ah, vous voilà ! Vous êtes du Courrier de Vauclair ? Merci d’être venu·e si tard. Je suis Odile Ferrand, la bibliothécaire.'},{n:'Depuis trois semaines… elle revient. La Dame blanche. Je crois aux sources, pas aux fantômes. Mais j’ai vu ce que j’ai vu.'}],
+    again:'Oui ? Je vous écoute.',
+    topics:[
+      {id:'vu',q:'Qu’avez-vous vu exactement ?',steps:[{n:'Un mardi soir, vers 21 heures. Je passais devant la salle du fonds ancien et là, devant la fenêtre, une forme blanche qui flottait. Et j’ai vu son visage. Un visage triste, je vous jure.'},{n:'C’était Adèle Marchand, la bibliothécaire d’avant-guerre. Son portrait est accroché là-haut. Le lendemain : des livres par terre, et son recueil préféré ouvert sur la table.'},{piece:'temoignage'},{clue:'heure'}]},
+      {id:'quand',q:'Ça arrive quels soirs ?',when:()=>S.seen['odile.vu'],steps:[{n:'Toujours vers 21 heures… Le mardi et le jeudi, je crois. Oui : les soirs de nocturne. Les autres soirs, jamais rien.'},{clue:'nocturnes'}]},
+      {id:'ferme',q:'Qui ferme la bibliothèque les soirs de nocturne ?',when:()=>has('nocturnes'),steps:[{n:'Maxime, notre volontaire en service civique. Un garçon adorable, il adore cet endroit. Il est dans le bureau, si vous voulez lui parler.'},{clue:'maxime_ferme'}]},
+      {id:'menace',q:'Pourquoi cette affiche sur la fermeture ?',steps:[{n:'Le conseil municipal vote le 12 décembre. Trop chère, pas assez fréquentée, disent-ils.'},{n:'Remarquez, depuis la photo, on a trois fois plus de visiteurs. Des curieux, des ados avec des détecteurs d’ondes… Même la télé régionale a appelé !'},{clue:'affiche'},{clue:'frequentation'}]},
+      {id:'article',q:'Quelqu’un a écrit sur la bibliothèque ?',steps:[{n:'Regardez ce qu’ils ont publié sur ce blog, L’Œil de Vauclair. Je l’ai imprimé. Tout le monde le lit, maintenant.'},{piece:'article'}]},
+      {id:'croire',q:'Vous croyez aux fantômes, Odile ?',steps:[{n:'Je n’y croyais pas. Mais j’ai vu un visage. Et puis si ce n’est pas un fantôme, qu’est-ce que c’est ? Personne ne peut l’expliquer !'},
+        {ask:'Que lui réponds-tu ?',opts:[
+          {l:'« Ce qui n’est pas encore expliqué n’est pas inexplicable. Laissez-moi chercher. »',ok:1,notion:'inexplique',r:'Odile hoche la tête, un peu rassurée. Une absence d’explication ne prouve pas le surnaturel.'},
+          {l:'« Vous avez raison, c’est forcément surnaturel. »',pr:1,r:'Tu sens ta raison vaciller. Faute d’explication, tu sautes à la plus spectaculaire.'},
+          {l:'« Les fantômes n’existent pas, vous avez dû rêver. »',r:'Odile se raidit. Conclure avant d’enquêter, c’est aussi un jugement a priori : il faut suspendre son jugement le temps de l’enquête.'}]}]}
+    ]},
+  ines:{name:'Inès',role:'lycéenne, 16 ans',look:LOOK.ines,
+    greet:[{n:'Salut. Vous êtes journaliste ? Trop bien. C’est moi qui ai pris LA photo.'}],
+    again:'Ouais ?',
+    topics:[
+      {id:'photo',q:'Raconte-moi comment tu as pris la photo.',steps:[{n:'Mardi 4 novembre. Je rentrais du hand, il était 21 heures passées. J’ai levé les yeux et là, dans la grande fenêtre du fonds ancien : un truc blanc. J’ai shooté direct.'},{n:'Je l’ai postée et le lendemain, 12 000 partages. Le premier compte à l’avoir reprise, c’est L’Œil de Vauclair. Genre dix minutes après. Personne ne me suit à part mes potes, pourtant.'},{piece:'photo'},{clue:'blog_rapide'}]},
+      {id:'original',q:'Tu peux me montrer le fichier original, pas la version postée ?',when:()=>S.seen['ines.photo'],steps:[{n:'Bah oui, le vrai est dans ma galerie. Tiens.'},{d:'Tu affiches les métadonnées du fichier : mardi 4 novembre, 21 h 04, prise depuis le trottoir d’en face. Pas de retouche.'},{clue:'exif'}]},
+      {id:'ondes',q:'Tu crois que c’est un fantôme ?',steps:[{n:'J’sais pas… Y’a un gars sur TikTok qui dit que les fantômes, c’est de l’énergie électromagnétique. Il a deux millions d’abonnés, il doit savoir, non ?'},
+        {ask:'Que lui réponds-tu ?',opts:[
+          {l:'« Deux millions d’abonnés, ça ne prouve rien. Ce qui compte, ce sont ses preuves. »',ok:1,notion:'popularite',r:'Inès réfléchit. « Vu comme ça… Mon cousin a trois abonnés et il a raison sur plein de trucs. » C’est un appel à la popularité.'},
+          {l:'« Deux millions de personnes ne peuvent pas se tromper. »',pr:1,r:'Tu te laisses impressionner par le nombre. La popularité d’une idée ne dit rien de sa vérité.'},
+          {l:'« Les ondes, ça explique tout, en effet. »',r:'Une explication vague qui « explique tout » n’explique rien. Et quelle preuve apporte-t-il ?'}]}]},
+      {id:'blog',q:'Tu sais qui tient L’Œil de Vauclair ?',when:()=>has('blog_rapide'),steps:[{n:'Non, c’est anonyme. Mais c’est chelou : ils savaient des trucs que personne savait. Genre que les livres tombent toujours de la même étagère.'},{clue:'blog_initie'}]}
+    ]},
+  maxime:{name:'Maxime',role:'volontaire en service civique, 22 ans',look:LOOK.maxime,
+    greet:[{n:'Ah, euh… bonsoir. Odile m’a prévenu qu’un ou une journaliste passait. Vous allez écrire sur… le fantôme ?'}],
+    again:'Oui ?',
+    topics:[
+      {id:'role',q:'Qu’est-ce que tu fais ici ?',steps:[{n:'Service civique. J’anime les ateliers numériques, je range, je ferme… J’adore cet endroit. C’est le seul lieu chauffé et gratuit du quartier où les gamins peuvent faire leurs devoirs.'}]},
+      {id:'soirs',q:'C’est toi qui fermes le mardi et le jeudi ?',when:()=>has('maxime_ferme')||has('planning'),steps:[{n:'Euh… oui. Mais je ne monte jamais au fonds ancien. Il fait trop froid, là-haut.'},{d:'Il évite ton regard.'}]},
+      {id:'blog',q:'Tu connais le blog L’Œil de Vauclair ?',when:()=>has('blog_rapide')||has('blog_recent')||has('blog_initie')||has('marque_page'),steps:[{n:'Vaguement. Comme tout le monde, quoi.'},{d:'Il tripote nerveusement le cordon de son badge.'}]},
+      {id:'vote',q:'Que penses-tu de la fermeture ?',steps:[{n:'C’est un scandale. Personne ne s’intéressait à la bibliothèque. Personne… avant.'}]},
+      {id:'confront',q:'Le confronter à tes indices',repeat:1,when:()=>!has('aveux')&&evidenceN()>=2&&evidenceN()>(S.f.lastConfront||0),steps:()=>{
+        const n=evidenceN();S.f.lastConfront=n;
+        const list=EVIDENCE.filter(has).map(i=>CLUES[i][0].toLowerCase()).join(', ');
+        const intro={m:`Le minuteur, la poussière dans le faisceau… J’ai relevé : ${list}.`};
+        if(n>=4)return[intro,{d:'Face à autant d’éléments, Maxime s’assoit lourdement.'},...CONFESS];
+        return[intro,{roll:'charmeur',why:'Convaincre Maxime de dire la vérité',adv:()=>n>=3,dis:()=>!!S.f.mefiant,
+          full:[{d:'Tu parles calmement, sans l’accuser. Maxime craque.'},...CONFESS],
+          mixed:[{n:'Vous allez me griller dans votre article, c’est ça ?'},{d:'Il finit par parler, mais il te fait promettre de ne pas publier son nom.'},()=>{S.f.anonyme=1},...CONFESS],
+          fail:[{n:'Vous n’avez aucune preuve. Je ne vois pas de quoi vous parlez.'},{d:'Maxime se ferme. Il te faudra d’autres indices pour revenir à la charge.'},()=>{S.f.mefiant=1}]}]}}
+    ]}
+};
+const CONFESS=[{n:'… D’accord. C’est moi.'},{n:'Un mini-projecteur caché derrière les recueils de poésie, une vidéo de brume trouvée en ligne, un minuteur réglé sur 21 heures. Le voilage fait écran. Les livres par terre, c’est moi qui les ai poussés pour faire de la place.'},{n:'Et le blog, c’est moi aussi. Je voulais juste qu’on parle de la bibliothèque avant le vote. Et ça a marché, non ? Les gens sont revenus.'},{clue:'aveux'},
+  {ask:'Inès a partagé sa photo en y croyant sincèrement. Maxime savait que tout était faux. Comment qualifier ce que chacun a fait ?',opts:[
+    {l:'Inès a fait de la mésinformation, Maxime de la désinformation.',ok:1,notion:'desinfo',r:'Exactement. Relayer du faux sans le savoir, c’est mésinformer ; tromper volontairement, c’est désinformer.'},
+    {l:'Tous les deux ont fait de la désinformation.',r:'Inès était de bonne foi : elle a relayé du faux sans le savoir, c’est de la mésinformation. Maxime, lui, a trompé volontairement : désinformation.'},
+    {l:'Aucun des deux : c’était pour une bonne cause.',r:'La cause ne change pas la nature de l’acte : Maxime a trompé le public volontairement. C’est de la désinformation ; Inès, elle, a mésinformé sans le savoir.'}]}];
+
+const LOOKS={
+  affiche:{t:'L’affiche',steps:[{d:'« SAUVONS NOTRE BIBLIOTHÈQUE ! Le conseil municipal vote sa fermeture le 12 décembre. Signez la pétition à l’accueil. » La feuille de pétition compte déjà 1 840 signatures.'},{clue:'affiche'}]},
+  panneau:{t:'Le panneau d’affichage',steps:[{d:'Entre le programme du club lecture et une annonce de chatons à donner, un flyer sombre : « L’Œil de Vauclair, le blog qui voit l’invisible. Nouveau ! En ligne depuis le 2 novembre. »'},{d:'Le 2 novembre… deux jours avant la première apparition.'},{clue:'blog_recent'}]},
+  horloge:{t:'L’horloge',steps:[{d:'20 h 58. Les apparitions ont lieu vers 21 heures, paraît-il. Tu arrives pile à l’heure.'}]},
+  entree:{t:'L’entrée',steps:[{d:'Dehors, la pluie tombe sur la place. Sur la vitre, un autocollant : « Nocturnes le mardi et le jeudi jusqu’à 21 h 30 ». Ce soir, c’est mardi.'},{clue:'nocturnes'}]},
+  fenetre:{t:'La grande fenêtre',steps:[{d:'Un grand voilage blanc couvre la fenêtre. Le loquet est cassé : un courant d’air glacé s’infiltre et fait onduler le tissu.'},{d:'Voilà sans doute le « froid surnaturel » dont parlent les visiteurs.'},{clue:'courant'}]},
+  livres:{t:'Les livres tombés',steps:[{d:'Une dizaine de livres par terre. Tous viennent de la même étagère, celle de la poésie. Ils sont tombés vers l’avant, comme poussés de l’intérieur.'},{d:'Quelqu’un aurait-il fait de la place derrière ?'},{clue:'livres'}]},
+  prise:{t:'La prise au pied de l’étagère',steps:[{d:'Une multiprise avec un minuteur mécanique, réglé de 21 h 00 à 21 h 15. Un câble fin grimpe le long des montants, vers l’étagère de poésie.'},{clue:'minuteur'}]},
+  portrait:{t:'Le portrait',steps:[{d:'« Adèle Marchand, bibliothécaire de 1921 à 1952. » D’après la plaque, elle a pris sa retraite à 70 ans et s’est éteinte paisiblement à 94 ans.'},{d:'Pas vraiment le profil d’un fantôme tourmenté.'},{clue:'adele'}]},
+  livre:{t:'Le recueil ouvert',steps:[{d:'Les poésies de Marceline Desbordes-Valmore, ouvertes au milieu. Entre les pages, un marque-page tout neuf : « L’Œil de Vauclair, le blog qui voit l’invisible ».'},{d:'Imprimé sur le même papier que les flyers du hall.'},{clue:'marque_page'}]},
+  dame:{t:'La Dame blanche',steps:[{d:'La silhouette ondule doucement sur le voilage. En plissant les yeux, tu vois de la poussière scintiller dans un mince faisceau de lumière… qui part de l’étagère de droite.'},{clue:'faisceau'}]},
+  etagere:{t:'L’étagère de poésie',steps:()=>[{d:'Les recueils sont serrés, mais quelque chose cloche dans cette étagère.'},{roll:'fute',why:'Fouiller l’étagère de poésie',adv:()=>has('livres')||has('minuteur')||has('faisceau')||!!S.f.searchTry,dis:()=>false,
+    full:[{d:'Derrière une rangée de recueils, tes doigts rencontrent du plastique tiède : un mini vidéoprojecteur, objectif tourné vers le voilage. Sur sa carte mémoire, un seul fichier : « dame_blanche_v3.mp4 ».'},{clue:'projecteur'},()=>{ghostOff()},{d:'Tu débranches l’appareil. La Dame blanche s’éteint aussitôt.'}],
+    mixed:[{d:'Tu trouves un mini vidéoprojecteur caché derrière les recueils… mais en tirant les livres, tu en fais tomber une pile dans un fracas épouvantable. En bas, quelqu’un a forcément entendu.'},{clue:'projecteur'},()=>{ghostOff();S.f.mefiant=1},{d:'Tu débranches l’appareil. La Dame blanche s’éteint.'}],
+    fail:[{d:'Tu tâtonnes entre les livres. Rien. Une pile mal calée te dégringole sur l’épaule.'},()=>{S.f.searchTry=1;losePV()},{d:'Tu pourras réessayer : tu sais maintenant où chercher.'}]}]},
+  planning:{t:'Le planning des bénévoles',steps:[{d:'Fermeture du soir, mardi et jeudi : « Maxime (seul) ». Une note : « à partir du 3 novembre ».'},{clue:'planning'}]},
+  poubelle:{t:'La corbeille',steps:[{d:'Sous des brouillons, la boîte d’un mini vidéoprojecteur à LED et un ticket de caisse : 28 octobre, 89,90 €. Une semaine avant la première apparition.'},{clue:'emballage'}]},
+  calendrier:{t:'Le calendrier',steps:[{d:'Le 12 décembre est entouré de rouge : « VOTE ». Quelqu’un a ajouté au feutre : « Il faut que ça marche ! »'},{clue:'calendrier'}]},
+  ecran:{t:'L’écran de Maxime',steps:()=>[{roll:'cool',why:'Lire l’écran de Maxime sans te faire remarquer',adv:()=>false,dis:()=>!!S.f.mefiant,
+    full:[{d:'Pendant que Maxime range des cartons, tu lis l’onglet ouvert : « Administration · L’Œil de Vauclair · connecté en tant que oeil_de_vauclair ».'},{clue:'admin'}],
+    mixed:[{d:'Tu as le temps de lire « Administration · L’Œil de Vauclair »… avant que Maxime ne se retourne.'},{clue:'admin'},{n:'Hé ! C’est privé, ça !',who:'maxime'},()=>{S.f.mefiant=1}],
+    fail:[{d:'Maxime referme l’ordinateur d’un coup sec. « Vous cherchez quelque chose ? »'},()=>{S.f.mefiant=1;S.f.ecranRate=1}]}]}
+};
+
+const PIECES={
+  photo:{t:'La photo virale',sub:'Publiée par Inès, 12 400 partages',view:()=>`<div class="post"><div class="ph"><span class="av"></span><b>@ines.hb</b><span style="color:#777">· 4 nov.</span></div><canvas id="photoCv" width="420" height="300"></canvas><div class="pc"><b>@ines.hb</b> LA DAME BLANCHE DE VAUCLAIR !!! jvous jure c’est réel #paranormal #vauclair<br><span style="color:#777">12 400 partages · 3 100 commentaires</span></div></div>`,
+    qs:[{p:'Cette photo a fait 12 000 partages. Que fais-tu d’abord ?',opts:[
+        {l:'Je remonte à la source : qui l’a prise, quand, où, et je demande le fichier original.',ok:1,notion:'origine',r:'Bon réflexe : l’origine de l’information est fondamentale. Et les réseaux sociaux effacent les métadonnées, d’où l’intérêt de l’original.'},
+        {l:'12 000 partages, c’est une preuve : je publie tout de suite !',pr:1,r:'Quantité de preuves n’est pas qualité de la preuve. Tu cèdes au sensationnel.'},
+        {l:'C’est forcément un montage : les fantômes n’existent pas.',r:'Affirmer sans vérifier, c’est aussi un jugement a priori. Suspends ton jugement le temps de l’enquête.'}]},
+      {p:'L’original date du mardi 4 novembre à 21 h 04, sans retouche. Qu’en conclus-tu ?',need:'exif',needT:'Demande le fichier original à Inès.',opts:[
+        {l:'La photo est authentique : quelque chose était bien visible à la fenêtre. Reste à savoir quoi.',ok:1,notion:'fait',r:'Exactement. Une vraie photo peut montrer une mise en scène : on établit le fait avant de chercher la cause.'},
+        {l:'C’est la preuve qu’un fantôme existe.',pr:1,r:'Une allégation extraordinaire nécessite une preuve plus qu’ordinaire. Une silhouette floue ne suffit pas.'},
+        {l:'Les métadonnées sont sûrement truquées, elles aussi.',r:'Sans indice, c’est une hypothèse gratuite. Rien ne doit être affirmé sans preuve.'}]}]},
+  article:{t:'L’article du blog',sub:'L’Œil de Vauclair, imprimé par Odile',view:()=>`<div class="blog"><div class="mast">L’ŒIL DE VAUCLAIR · le blog qui voit l’invisible</div><h4>UNE PRÉSENCE HANTERAIT LA BIBLIOTHÈQUE !</h4><p>Selon plusieurs témoins, la Dame blanche errerait chaque soir dans le fonds ancien. Les livres tombent toujours de la même étagère, comme pour délivrer un message.</p><p>Des experts du paranormal sont formels : il s’agit d’une manifestation authentique. Et à ce jour, personne n’a pu prouver le contraire !</p><p class="sig">Par L’Œil · partagez avant que ce soit censuré !</p></div>`,
+    qs:[{p:'« À ce jour, personne n’a pu prouver le contraire ! » Quel procédé reconnais-tu ?',opts:[
+        {l:'Un appel à l’ignorance',ok:1,notion:'ignorance',r:'Oui : c’est à celui qui affirme d’apporter la preuve, pas aux autres de prouver le contraire.'},
+        {l:'Un homme de paille',r:'Non : un homme de paille caricature l’argument de l’adversaire. Ici, on prétend qu’une chose est vraie faute de preuve contraire : c’est un appel à l’ignorance.'},
+        {l:'Une corrélation prise pour une causalité',r:'Pas ici. On prétend qu’une chose est vraie faute de preuve contraire : c’est un appel à l’ignorance.'}]},
+      {p:'« Des experts du paranormal sont formels. » Qu’est-ce qui cloche ?',opts:[
+        {l:'Des experts sans nom ni qualification : un argument d’autorité invérifiable.',ok:1,notion:'autorite',r:'Exactement. Qui sont-ils ? Quelle est leur méthode ? Le propos vaut par son contenu, pas par le titre de ceux qui le tiennent.'},
+        {l:'Rien : si des experts le disent, c’est fiable.',pr:1,r:'Tu t’inclines devant des experts que personne ne peut identifier. C’est un argument d’autorité.'},
+        {l:'Le mot « paranormal » fait peur aux lecteurs.',r:'Peut-être, mais le vrai problème est ailleurs : ces « experts » sont anonymes, donc invérifiables. C’est un argument d’autorité.'}]},
+      {p:'Le titre affirme qu’une présence « hanterait » la bibliothèque. Ce conditionnel…',opts:[
+        {l:'…permet d’affirmer sans prouver : on peut le remplacer par « si ça se trouve ».',ok:1,notion:'conditionnel',r:'« Si ça se trouve, une présence hante la bibliothèque. » Tout de suite, le titre perd de sa force.'},
+        {l:'…montre que le blog est prudent, donc sérieux.',r:'Le conditionnel sert ici à attirer le clic sans rien affirmer de vérifiable. Remplace-le par « si ça se trouve ».'},
+        {l:'…prouve que l’information est en cours de vérification.',r:'Rien n’indique une vérification. Le conditionnel racoleur permet de suggérer sans prouver.'}]}]},
+  temoignage:{t:'Le témoignage d’Odile',sub:'Recueilli dans le hall',view:()=>`<div class="index">« Un mardi soir, vers 21 heures, devant la fenêtre du fonds ancien : une forme blanche qui flottait. J’ai vu son visage, un visage triste. C’était Adèle Marchand. Le lendemain, des livres par terre et son recueil préféré ouvert sur la table. »<br>Odile Ferrand, bibliothécaire</div>`,
+    qs:[{p:'Odile a vu « un visage triste » dans une forme blanche et floue. Quel phénomène peut l’expliquer ?',opts:[
+        {l:'La paréidolie',ok:1,notion:'pareidolie',r:'Oui : notre cerveau voit facilement des visages dans des formes vagues. Odile est sincère, mais un témoin de bonne foi peut se tromper.'},
+        {l:'L’effet Barnum',r:'L’effet Barnum, c’est se reconnaître dans une description vague. Voir un visage dans une forme floue, c’est de la paréidolie.'},
+        {l:'La dissonance cognitive',r:'Non. Voir un visage dans une forme floue, c’est de la paréidolie.'}]},
+      {p:'Odile connaît la légende d’Adèle Marchand et ne retient que ce qui la confirme : le livre préféré, les livres tombés. Quel biais ?',opts:[
+        {l:'Le biais de confirmation',ok:1,notion:'confirmation',r:'Oui : elle garde ce qui va dans le sens de la légende et ne cherche pas d’autre explication.'},
+        {l:'Le biais d’autorité',r:'Personne ne fait autorité ici. Odile retient ce qui confirme la légende : c’est le biais de confirmation.'},
+        {l:'L’appel à la popularité',r:'Non. Odile retient ce qui confirme la légende : c’est le biais de confirmation.'}]}]}
+};
+
+/* ---------- rooms ---------- */
+const E=.08;
+function wp(R,wall,u,h){const{W,D}=R;if(wall==='N')return[-W+u,h,-D+E];if(wall==='E')return[W-E,h,-D+u];if(wall==='S')return[W-u,h,D-E];return[-W+E,h,D-u]}
+const ROOMS={};
+ROOMS.hall={name:'Hall d’accueil',W:6,D:6,H:4.4,start:0,amb:.6,torch:.35,rain:.07,
+  paint:{
+    N(x,w,h){wallBase(x,w,h,{paper:'#8a6a45'});shelf(x,.4,h-2.6,3.2,2.6,11,{label:'NOUVEAUTÉS'});shelf(x,9.9,h-2.6,1.8,2.6,12,{label:'PRESSE'});
+      x.fillStyle='#c9a55a';x.fillRect(4.4,.45,3.2,.32);T(x,'BIBLIOTHÈQUE MUNICIPALE · 1898',6,.61,.16,{c:'#2a1c10',w:700,max:3});clock(x,6,1.35,.42,20,58);
+      shadowBox(x,8.4,h-2.95,1.05,1.45);x.fillStyle='#f4efe4';x.fillRect(8.4,h-2.95,1.05,1.45);x.fillStyle='#b8322a';x.fillRect(8.4,h-2.95,1.05,.42);
+      T(x,'SAUVONS',8.925,h-2.83,.11,{c:'#fff',w:700,f:'Arial,sans-serif'});T(x,'NOTRE BIBLIOTHÈQUE !',8.925,h-2.64,.075,{c:'#fff',w:700,f:'Arial,sans-serif',max:.95});
+      T(x,'Fermeture votée',8.925,h-2.38,.07,{c:'#222',f:'Arial,sans-serif'});T(x,'le 12 DÉCEMBRE',8.925,h-2.25,.085,{c:'#b8322a',w:700,f:'Arial,sans-serif'});paperLines(x,8.55,h-2.08,.75,8,'rgba(40,40,40,.45)',.06);corners(x,w,h)},
+    E(x,w,h){wallBase(x,w,h,{paper:'#8a6a45'});rectWindow(x,1.3,h-3.3,1.4,1.9,{rain:1,s:3});curtain(x,.9,h-3.6,.45,2.6,'#6b1d1d');curtain(x,2.65,h-3.6,.45,2.6,'#6b1d1d');
+      rectWindow(x,9.3,h-3.3,1.4,1.9,{rain:1,s:9});curtain(x,8.9,h-3.6,.45,2.6,'#6b1d1d');curtain(x,10.65,h-3.6,.45,2.6,'#6b1d1d');
+      const X=4.2,W=3.6,Y=h-2.9,H=2.9;x.fillStyle='#24272d';x.fillRect(X-.14,Y-.75,W+.28,H+.75);x.save();x.beginPath();x.rect(X,Y,W,H);x.rect(X,Y-.62,W,.5);x.clip();sky(x,X,Y-.62,W,H+.62,{rain:1,s:5,low:'#232c3c'});
+      const lg=x.createRadialGradient(X+W*.78,Y+.5,.02,X+W*.78,Y+.5,1.4);lg.addColorStop(0,'rgba(255,200,120,.9)');lg.addColorStop(1,'rgba(255,170,80,0)');x.fillStyle=lg;x.fillRect(X,Y-.6,W,H+.6);
+      x.fillStyle='#151820';x.fillRect(X,Y+H-.7,W,.7);x.fillStyle='rgba(255,190,110,.35)';for(let i=0;i<8;i++)x.fillRect(X+W*.74+i*.01,Y+H-.68+i*.08,.05,.05);x.restore();
+      x.fillStyle='#24272d';x.fillRect(X+W/2-.05,Y-.12,.1,H+.12);x.fillRect(X,Y-.14,W,.1);x.fillStyle='#9aa0a8';x.fillRect(X+.25,Y+H*.5,W/2-.45,.05);x.fillRect(X+W/2+.2,Y+H*.5,W/2-.45,.05);
+      T(x,'BIBLIOTHÈQUE MUNICIPALE',X+W/2,Y-.37,.13,{c:'rgba(255,255,255,.75)',w:700,f:'Arial,sans-serif',flip:1,max:W-.3});
+      x.fillStyle='rgba(255,255,255,.85)';x.fillRect(X+.35,Y+.55,.9,.34);T(x,'Nocturnes',X+.8,Y+.64,.07,{c:'#b8322a',w:700,f:'Arial,sans-serif'});T(x,'mar. & jeu. 21 h 30',X+.8,Y+.78,.06,{c:'#222',f:'Arial,sans-serif'});
+      shelf(x,.3,h-1.05,.5,1.05,20,{rows:2});shelf(x,11.2,h-1.05,.5,1.05,21,{rows:2});corners(x,w,h)},
+    S(x,w,h){wallBase(x,w,h,{paper:'#8a6a45'});shelf(x,.4,h-2.6,3.4,2.6,31,{label:'ROMANS'});shelf(x,8.2,h-2.6,3.4,2.6,32,{label:'BD · MANGAS'});
+      const X=4.6,Y=h-2.45,W=2.8,H=1.45;shadowBox(x,X,Y,W,H);x.fillStyle='#5a3a22';x.fillRect(X-.06,Y-.06,W+.12,H+.12);x.fillStyle='#b48a5a';x.fillRect(X,Y,W,H);srand(4);x.fillStyle='rgba(80,50,20,.25)';for(let i=0;i<500;i++)x.fillRect(X+rnd()*W,Y+rnd()*H,.01,.01);
+      const notes=[[X+.15,Y+.12,.55,.7,'#f6f1e2',-.04],[X+.85,Y+.2,.5,.42,'#f5e27a',.05],[X+.82,Y+.75,.6,.55,'#f6f1e2',-.02],[X+1.55,Y+.15,.55,.8,'#2a2236',.03],[X+2.2,Y+.3,.45,.6,'#f6f1e2',-.06]];
+      for(const[nx,ny,nw,nh,c,r]of notes){x.save();x.translate(nx+nw/2,ny+nh/2);x.rotate(r);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(-nw/2+.02,-nh/2+.03,nw,nh);x.fillStyle=c;x.fillRect(-nw/2,-nh/2,nw,nh);
+        if(c==='#2a2236'){x.strokeStyle='#c9f';x.lineWidth=.012;x.beginPath();x.ellipse(0,-nh*.18,.13,.07,0,0,TAU);x.stroke();x.fillStyle='#c9f';x.beginPath();x.arc(0,-nh*.18,.035,0,TAU);x.fill();T(x,'L’ŒIL DE',0,nh*.06,.055,{c:'#c9f',w:700,f:'Arial,sans-serif'});T(x,'VAUCLAIR',0,nh*.15,.055,{c:'#c9f',w:700,f:'Arial,sans-serif'});T(x,'Nouveau !',0,nh*.3,.045,{c:'#fff',f:'Arial,sans-serif'})}
+        else paperLines(x,-nw/2+.06,-nh/2+.1,nw-.12,Math.floor(nh/.07),'rgba(40,40,40,.5)',.06);x.fillStyle='#c0392b';x.beginPath();x.arc(0,-nh/2+.04,.022,0,TAU);x.fill();x.restore()}
+      T(x,'CLUB LECTURE · ANNONCES',X+W/2,Y-.18,.09,{c:'#2a1c10',w:700});corners(x,w,h)},
+    W(x,w,h){wallBase(x,w,h,{paper:'#8a6a45'});door(x,1.8,h-2.3,1.1,2.3,{sign:'PERSONNEL · BUREAU'});shelf(x,3.5,h-2.6,2.6,2.6,41,{label:'DOCUMENTAIRES'});shelf(x,9.9,h-2.6,1.8,2.6,42,{label:'JEUNESSE'});
+      const X=6.6,Y=h-3.2,W=2.8,H=3.2;x.fillStyle='#5a4632';x.beginPath();x.moveTo(X-.18,Y+H);x.lineTo(X-.18,Y+W/2);x.arc(X+W/2,Y+W/2,W/2+.18,PI,0);x.lineTo(X+W+.18,Y+H);x.closePath();x.fill();
+      x.save();x.beginPath();x.moveTo(X,Y+H);x.lineTo(X,Y+W/2);x.arc(X+W/2,Y+W/2,W/2,PI,0);x.lineTo(X+W,Y+H);x.closePath();x.clip();
+      let g=x.createLinearGradient(0,Y,0,Y+H);g.addColorStop(0,'#05070c');g.addColorStop(1,'#111520');x.fillStyle=g;x.fillRect(X,Y,W,H);
+      x.fillStyle='#1a140f';x.fillRect(X+.2,Y+.9,.6,H-.9);x.fillRect(X+W-.8,Y+.9,.6,H-.9);x.fillStyle='#2a2f3f';for(let i=0;i<9;i++){x.fillRect(X+1.1,Y+H-.45-i*.17,W-2.2,.07)}
+      g=x.createRadialGradient(X+W/2,Y+.5,.05,X+W/2,Y+.5,1.6);g.addColorStop(0,'rgba(140,170,230,.35)');g.addColorStop(1,'rgba(80,110,170,0)');x.fillStyle=g;x.fillRect(X,Y,W,H);x.restore();
+      x.fillStyle='#c9a55a';x.fillRect(X+W/2-.75,Y-.55,1.5,.26);T(x,'FONDS ANCIEN',X+W/2,Y-.42,.13,{c:'#2a1c10',w:700});corners(x,w,h)},
+    floor(x,w,h){const s=.6;srand(5);for(let i=0;i<w/s;i++)for(let j=0;j<h/s;j++){const d=(i+j)%2,v=rnd()*.08;x.fillStyle=d?shade('#1e1a17',v):shade('#cbbfa6',-v);x.fillRect(i*s,j*s,s,s)}
+      x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=.01;for(let i=0;i<=w/s;i++){x.beginPath();x.moveTo(i*s,0);x.lineTo(i*s,h);x.stroke()}for(let j=0;j<=h/s;j++){x.beginPath();x.moveTo(0,j*s);x.lineTo(w,j*s);x.stroke()}
+      x.fillStyle='#5b1a1e';x.fillRect(3.4,4,5.2,4.6);x.strokeStyle='#c9a55a';x.lineWidth=.06;x.strokeRect(3.6,4.2,4.8,4.2);x.lineWidth=.02;x.strokeRect(3.8,4.4,4.4,3.8);
+      const g=x.createRadialGradient(w/2,h/2,1,w/2,h/2,w*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,0,w,h)},
+    ceil(x,w,h){x.fillStyle='#b8a98c';x.fillRect(0,0,w,h);x.strokeStyle='rgba(60,40,20,.5)';x.lineWidth=.12;for(let i=0;i<=w;i+=2){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let j=0;j<=h;j+=2){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke()}
+      const g=x.createRadialGradient(w/2,h/2,1,w/2,h/2,w*.7);g.addColorStop(0,'rgba(0,0,0,.1)');g.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=g;x.fillRect(0,0,w,h)}
+  },
+  build(g,R){const wood=texFrom(woodCanvas('#5a3a22',4));box(g,4,1.1,.8,[0,.55,-4.2],{map:wood});box(g,4.2,.07,.95,[0,1.13,-4.2],{map:texFrom(woodCanvas('#3e2716',8))});
+    const{c,x}=mk(4,1.1,200);x.drawImage(woodCanvas('#5a3a22',6),0,0,4,1.1);x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=.02;for(let i=0;i<4;i++)x.strokeRect(.12+i*.97,.14,.85,.82);x.fillStyle='#c9a55a';x.fillRect(1.3,.42,1.4,.26);T(x,'ACCUEIL · PRÊTS',2,.555,.13,{c:'#2a1c10',w:700});
+    plane(g,4,1.1,[0,.55,-3.795],0,{map:texFrom(c)});
+    box(g,.42,.07,.3,[-.6,1.2,-4.3],{color:'#6b1d1d'});box(g,.38,.06,.28,[-.6,1.265,-4.3],{color:'#1d2a4a'});box(g,.4,.06,.29,[-.6,1.325,-4.3],{color:'#7a5a1e'});lamp(g,[-1.4,1.17,-4.35],'#1f5b3c',.6);
+    box(g,.5,.3,.4,[1.2,1.31,-4.35],{color:'#d8cdb4'});box(g,.46,.03,.36,[1.2,1.475,-4.35],{color:'#b8322a'});box(g,1.4,.45,.45,[5.4,.23,-2.6],{map:wood});
+    pend(g,[-2.5,4.4,-1.5]);pend(g,[2.5,4.4,1.5]);
+    g.add(new THREE.HemisphereLight(0xffe2c0,0x2a2018,.55));pl(g,0xffc98a,1.0,14,[-2.5,3.4,-1.5]);pl(g,0xffc98a,.9,14,[2.5,3.4,1.5]);pl(g,0x7d9ad8,.35,10,[5,2,0])},
+  npcs:[{id:'odile',pos:[2.55,-3.55],h:1.62},{id:'ines',pos:[3.4,1.7],h:1.64}],
+  hs:R=>[
+    {id:'odile',k:'talk',l:'Parler à Odile',p:[2.55,1.78,-3.55]},
+    {id:'ines',k:'talk',l:'Parler à Inès',p:[3.4,1.75,1.7]},
+    {id:'affiche',k:'look',l:'L’affiche',p:wp(R,'N',8.93,2.1)},
+    {id:'horloge',k:'look',l:'L’horloge',p:wp(R,'N',6,3.05)},
+    {id:'entree',k:'look',l:'L’entrée',p:wp(R,'E',5.2,1.5)},
+    {id:'panneau',k:'look',l:'Le panneau d’affichage',p:wp(R,'S',6,1.75)},
+    {id:'go_bureau',k:'go',l:'Aller au bureau du personnel',to:'bureau',p:wp(R,'W',2.35,1.3)},
+    {id:'go_salle',k:'go',l:'Monter au fonds ancien',to:'salle',p:wp(R,'W',8,1.4)}]};
+ROOMS.salle={name:'Salle du fonds ancien',W:4.5,D:6,H:5.2,start:0,amb:.13,torch:1.9,rain:.03,dark:1,
+  paint:{
+    N(x,w,h){wallBase(x,w,h,{paper:'#4a4a52',wood:'#2e1d12',trim:'#8a8273'});shelf(x,.2,h-4.4,1.9,4.4,51,{wood:'#2e1d12',label:'ARCHIVES'});shelf(x,6.9,h-4.4,1.9,4.4,52,{wood:'#2e1d12',label:'REVUES 1890-1950'});
+      archWindow(x,2.75,h-4.6,3.5,3.7,{moon:[5.3,1.6],s:2,low:'#22324f'});curtain(x,2.75,h-4.65,3.5,3.75,'#dfe6ee',{sheer:1,alpha:.22});
+      curtain(x,2.25,h-4.8,.6,4.8,'#5a1418');curtain(x,6.15,h-4.8,.6,4.8,'#5a1418');x.fillStyle='#8a8a8a';x.fillRect(5.85,h-1.45,.12,.05);x.fillRect(5.92,h-1.5,.04,.12);corners(x,w,h,.7)},
+    E(x,w,h){wallBase(x,w,h,{paper:'#4a4a52',wood:'#2e1d12',trim:'#8a8273',dado:0});shelf(x,.25,h-4.4,2.6,4.4,61,{wood:'#2e1d12',label:'THÉÂTRE'});shelf(x,3,h-4.4,1.8,4.4,62,{wood:'#2e1d12',label:'POÉSIE',full:1});
+      shelf(x,4.95,h-4.4,2.7,4.4,63,{wood:'#2e1d12',label:'ROMANS XIXe'});shelf(x,7.8,h-4.4,3.95,4.4,64,{wood:'#2e1d12',label:'HISTOIRE LOCALE'});
+      x.fillStyle='#e8e8e8';x.fillRect(3.75,h-.32,.32,.1);x.fillStyle='#ddd';x.beginPath();x.arc(3.83,h-.27,.035,0,TAU);x.fill();x.strokeStyle='#111';x.lineWidth=.012;x.beginPath();x.moveTo(4.05,h-.3);x.lineTo(4.12,h-.5);x.lineTo(4.12,h-2.3);x.lineTo(3.95,h-2.32);x.stroke();
+      x.fillStyle='#000';x.fillRect(3.75,h-2.42,.35,.2);corners(x,w,h,.7)},
+    S(x,w,h){wallBase(x,w,h,{paper:'#4a4a52',wood:'#2e1d12',trim:'#8a8273'});door(x,3.9,h-2.3,1.2,2.3,{wood:'#3b2414',sign:'HALL'});shelf(x,.3,h-3.8,3.2,3.8,71,{wood:'#2e1d12'});shelf(x,5.5,h-3.8,3.2,3.8,72,{wood:'#2e1d12'});corners(x,w,h,.7)},
+    W(x,w,h){wallBase(x,w,h,{paper:'#4a4a52',wood:'#2e1d12',trim:'#8a8273',dado:0});shelf(x,.3,h-4.4,4.4,4.4,81,{wood:'#2e1d12',label:'SCIENCES'});shelf(x,7.3,h-4.4,4.4,4.4,82,{wood:'#2e1d12',label:'PHILOSOPHIE'});
+      const X=5.15,Y=h-3.4,W=1.7,H=2.1;shadowBox(x,X-.14,Y-.14,W+.28,H+.28);const fg=x.createLinearGradient(X,Y,X+W,Y+H);fg.addColorStop(0,'#d8b45a');fg.addColorStop(.5,'#7a5a1e');fg.addColorStop(1,'#c9a55a');x.fillStyle=fg;x.fillRect(X-.14,Y-.14,W+.28,H+.28);
+      x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.fillStyle='#27301f';x.fillRect(X,Y,W,H);const k=W/.28;x.translate(X-.11*k,Y+.05);x.scale(k,k);drawPerson(x,LOOK.adele);x.restore();
+      x.save();x.globalCompositeOperation='multiply';x.fillStyle='rgba(190,160,110,.55)';x.fillRect(X,Y,W,H);x.restore();x.fillStyle='#c9a55a';x.fillRect(X+.25,Y+H+.25,W-.5,.22);T(x,'Adèle Marchand · 1921-1952',X+W/2,Y+H+.36,.07,{c:'#2a1c10',w:700,max:W-.6});corners(x,w,h,.7)},
+    floor(x,w,h){srand(9);for(let j=0;j<h;j+=.18){let i=-rnd()*1.5;while(i<w){const L=1+rnd()*1.6;x.fillStyle=shade('#4a2e1c',-rnd()*.35);x.fillRect(i,j,L,.18);x.fillStyle='rgba(0,0,0,.4)';x.fillRect(i,j,.012,.18);i+=L}x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,j,w,.01)}
+      const g=x.createRadialGradient(w/2,h/2,1,w/2,h/2,w);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,0,w,h)},
+    ceil(x,w,h){x.fillStyle='#3a3530';x.fillRect(0,0,w,h);x.fillStyle='#22180f';for(let j=.5;j<h;j+=1.5)x.fillRect(0,j,w,.3)}
+  },
+  build(g,R){const wood=texFrom(woodCanvas('#3b2414',7));box(g,2.4,.06,1.1,[0,.8,-2.6],{map:wood});for(const[lx,lz]of[[-1.1,-3.05],[1.1,-3.05],[-1.1,-2.15],[1.1,-2.15]])box(g,.07,.78,.07,[lx,.39,lz],{map:wood});
+    const{c,x}=mk(.6,.4,400);x.fillStyle='#e9e0c8';x.fillRect(0,0,.6,.4);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(.295,0,.01,.4);paperLines(x,.04,.05,.22,7,'rgba(40,30,20,.6)',.045);paperLines(x,.34,.05,.22,7,'rgba(40,30,20,.6)',.045);x.fillStyle='#2a2236';x.fillRect(.47,0,.05,.18);
+    const bk=plane(g,.6,.4,[0,.835,-2.6],0,{map:texFrom(c)});bk.rotation.x=-PI/2;bk.userData.hs='livre';
+    srand(3);for(let i=0;i<9;i++){const b=box(g,.16+rnd()*.06,.04,.22+rnd()*.05,[3.55+rnd()*.6,.02+i%3*.04,-2.1-rnd()*.7],{color:BOOK[i%BOOK.length]});b.rotation.y=rnd()*PI;b.userData.hs='livres'}
+    box(g,.7,.45,.5,[-1.6,.23,-1.2],{map:wood});box(g,.7,.45,.5,[1.6,.23,-1.2],{map:wood});
+    const led=new THREE.Mesh(new THREE.SphereGeometry(.018,8,8),new THREE.MeshBasicMaterial({color:0xff2a2a}));led.position.set(4.4,2.31,-2.14);g.add(led);R.led=led;
+    const gm=new THREE.MeshBasicMaterial({map:texFrom(ghostCanvas()),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+    const gh=new THREE.Mesh(new THREE.PlaneGeometry(1.25,2.5),gm);gh.position.set(.15,2.35,-5.86);gh.userData.hs='dame';g.add(gh);R.ghost=gh;
+    const from=new THREE.Vector3(4.38,2.31,-2.14),to=new THREE.Vector3(.15,2.35,-5.86),dir=from.clone().sub(to),len=dir.length();
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.015,.65,len,24,1,true),new THREE.MeshBasicMaterial({color:0xcfe0ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+    beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());beam.position.copy(from).add(to).multiplyScalar(.5);g.add(beam);R.beam=beam;
+    g.add(new THREE.HemisphereLight(0x8090b0,0x101015,.16));const m=new THREE.DirectionalLight(0x9bb4ff,.45);m.position.set(1,4,-8);g.add(m);g.add(m.target);pl(g,0x9bb4ff,.6,7,[.5,3,-5.2])},
+  npcs:[],
+  hs:R=>[
+    {id:'go_hall',k:'go',l:'Redescendre au hall',to:'hall',p:wp(R,'S',4.5,1.3)},
+    {id:'dame',k:'look',l:'La Dame blanche',p:[.15,1.9,-5.75],when:()=>S.f.ghost&&!has('projecteur')},
+    {id:'fenetre',k:'look',l:'La grande fenêtre',p:wp(R,'N',5.9,1.55)},
+    {id:'livres',k:'look',l:'Les livres tombés',p:[3.8,.25,-2.4]},
+    {id:'prise',k:'look',l:'La prise',p:wp(R,'E',3.9,.35)},
+    {id:'etagere',k:'look',l:'L’étagère de poésie',p:wp(R,'E',3.9,1.9),when:()=>!has('projecteur')},
+    {id:'portrait',k:'look',l:'Le portrait',p:wp(R,'W',6,2.4)},
+    {id:'livre',k:'look',l:'Le recueil ouvert',p:[0,1.05,-2.6]}]};
+ROOMS.bureau={name:'Bureau du personnel',W:2.5,D:2.2,H:3,start:0,amb:.5,torch:.25,rain:.03,
+  paint:{
+    N(x,w,h){wallBase(x,w,h,{paper:'#9aa39a',wood:'#6e6a60',trim:'#d6d6cc',dado:.9});x.fillStyle='#2b2b30';x.fillRect(2.55,h-2.55,1.7,1.35);x.save();x.beginPath();x.rect(2.6,h-2.5,1.6,1.25);x.clip();sky(x,2.6,h-2.5,1.6,1.25,{rain:1,s:4});x.restore();
+      x.fillStyle='rgba(210,210,200,.85)';for(let y=h-2.5;y<h-1.25;y+=.07)x.fillRect(2.6,y,1.6,.035);
+      shadowBox(x,.5,h-2.4,.75,1);x.fillStyle='#f1f1f1';x.fillRect(.5,h-2.4,.75,1);x.fillStyle='#2a6fb0';x.fillRect(.5,h-2.4,.75,.3);T(x,'FÊTE DE LA',.875,h-2.3,.06,{c:'#fff',w:700,f:'Arial,sans-serif'});T(x,'SCIENCE',.875,h-2.19,.07,{c:'#fff',w:700,f:'Arial,sans-serif'});paperLines(x,.58,h-2.02,.6,9,'rgba(40,40,40,.5)',.065);corners(x,w,h)},
+    E(x,w,h){wallBase(x,w,h,{paper:'#9aa39a',wood:'#6e6a60',trim:'#d6d6cc',dado:.9});x.fillStyle='#55504a';x.fillRect(.3,h-2.2,2.1,2.2);for(let r=0;r<3;r++)for(let i=0;i<5;i++){x.fillStyle=['#c9b48a','#bfa77c','#d4c19a'][(i+r)%3];x.fillRect(.36+i*.41,h-2.12+r*.72,.37,.6);x.fillStyle='#fff';x.fillRect(.42+i*.41,h-1.95+r*.72,.25,.1)}T(x,'DÉSHERBAGE',1.35,h-2.32,.09,{c:'#222',w:700,f:'Arial,sans-serif'});
+      const X=3,Y=h-2.15;shadowBox(x,X,Y,.75,.85);x.fillStyle='#fafafa';x.fillRect(X,Y,.75,.85);x.fillStyle='#b8322a';x.fillRect(X,Y,.75,.15);T(x,'DÉCEMBRE',X+.375,Y+.075,.06,{c:'#fff',w:700,f:'Arial,sans-serif'});
+      x.strokeStyle='#bbb';x.lineWidth=.004;for(let i=0;i<=7;i++){x.beginPath();x.moveTo(X+.03+i*.0985,Y+.2);x.lineTo(X+.03+i*.0985,Y+.8);x.stroke()}for(let j=0;j<=5;j++){x.beginPath();x.moveTo(X+.03,Y+.2+j*.12);x.lineTo(X+.72,Y+.2+j*.12);x.stroke()}
+      x.strokeStyle='#d01f1f';x.lineWidth=.012;x.beginPath();x.ellipse(X+.03+4.5*.0985,Y+.2+1.5*.12,.06,.06,0,0,TAU);x.stroke();T(x,'VOTE',X+.03+4.5*.0985,Y+.2+1.5*.12,.03,{c:'#d01f1f',w:700,f:'Arial,sans-serif'});T(x,'Il faut que ça marche !',X+.375,Y+.95,.045,{c:'#d01f1f',f:'Comic Sans MS,cursive',max:.8,rot:-.05});corners(x,w,h)},
+    S(x,w,h){wallBase(x,w,h,{paper:'#9aa39a',wood:'#6e6a60',trim:'#d6d6cc',dado:.9});door(x,2,h-2.2,1,2.2,{wood:'#6e5a46',sign:'SORTIE · HALL'});x.fillStyle='#3a3a3a';x.fillRect(.6,h-2,.06,.06);x.fillStyle='#4d5a36';x.beginPath();x.moveTo(.45,h-1.95);x.lineTo(.81,h-1.95);x.lineTo(.9,h-1);x.lineTo(.36,h-1);x.closePath();x.fill();corners(x,w,h)},
+    W(x,w,h){wallBase(x,w,h,{paper:'#9aa39a',wood:'#6e6a60',trim:'#d6d6cc',dado:.9});const X=1.4,Y=h-2.05,W=1.6,H=1;shadowBox(x,X,Y,W,H);x.fillStyle='#b48a5a';x.fillRect(X,Y,W,H);x.fillStyle='#fff';x.fillRect(X+.12,Y+.1,1.36,.8);
+      T(x,'PLANNING DU SOIR',X+.8,Y+.18,.06,{c:'#222',w:700,f:'Arial,sans-serif'});const rows=[['Lundi','Odile'],['Mardi','Maxime (seul)'],['Mercredi','Odile'],['Jeudi','Maxime (seul)'],['Vendredi','Odile']];rows.forEach(([d,n],i)=>{T(x,d,X+.2,Y+.32+i*.11,.05,{c:'#333',a:'left',f:'Arial,sans-serif'});T(x,n,X+.75,Y+.32+i*.11,.05,{c:n.includes('Max')?'#b8322a':'#333',a:'left',w:n.includes('Max')?700:400,f:'Arial,sans-serif'})});
+      T(x,'à partir du 3 nov.',X+1.3,Y+.86,.035,{c:'#666',f:'Arial,sans-serif'});corners(x,w,h)},
+    floor(x,w,h){x.fillStyle='#4a4f55';x.fillRect(0,0,w,h);srand(2);for(let i=0;i<3000;i++){x.fillStyle=`rgba(${rnd()<.5?0:255},${rnd()<.5?0:255},255,.04)`;x.fillRect(rnd()*w,rnd()*h,.02,.02)}const g=x.createRadialGradient(w/2,h/2,.5,w/2,h/2,w*.7);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=g;x.fillRect(0,0,w,h)},
+    ceil(x,w,h){x.fillStyle='#d4d4cc';x.fillRect(0,0,w,h);x.strokeStyle='rgba(0,0,0,.15)';x.lineWidth=.02;for(let i=0;i<w;i+=.6){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let j=0;j<h;j+=.6){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke()}x.fillStyle='#fffbe8';x.fillRect(w/2-.6,h/2-.15,1.2,.3)}
+  },
+  build(g,R){const wood=texFrom(woodCanvas('#8a7358',5));box(g,2.2,.05,.8,[-.3,.75,-1.75],{map:wood});box(g,.5,.72,.75,[-1.2,.36,-1.75],{map:wood});box(g,.05,.72,.75,[.75,.36,-1.75],{map:wood});
+    box(g,.62,.4,.04,[-.45,1.07,-1.95],{color:'#16171a'});box(g,.06,.2,.06,[-.45,.86,-1.97],{color:'#222'});box(g,.25,.02,.18,[-.45,.77,-1.97],{color:'#222'});box(g,.45,.02,.15,[-.45,.785,-1.6],{color:'#333'});
+    const sc=plane(g,.57,.35,[-.45,1.07,-1.928],0,{map:texFrom(screenCanvas()),emissive:0xffffff,emissiveIntensity:.8});sc.material.emissiveMap=sc.material.map;sc.userData.hs='ecran';
+    const mug=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.1,14),new THREE.MeshStandardMaterial({color:0xb8322a,roughness:.6}));mug.position.set(.25,.825,-1.7);g.add(mug);
+    const bin=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.42,20,1,true),new THREE.MeshStandardMaterial({color:0x2c3a4a,roughness:.7,side:THREE.DoubleSide}));bin.position.set(-2.1,.21,-1.7);bin.userData.hs='poubelle';g.add(bin);
+    const bx=box(g,.22,.16,.08,[-2.08,.42,-1.7],{color:'#e8e2d0'});bx.rotation.z=.4;bx.userData.hs='poubelle';box(g,.55,.06,.55,[.1,.48,-1.05],{color:'#2a2a2a'});box(g,.5,.5,.05,[.1,.75,-.8],{color:'#2a2a2a'});
+    g.add(new THREE.HemisphereLight(0xfff0d8,0x302820,.5));pl(g,0xf2f4ff,.9,9,[0,2.8,0]);pl(g,0x7fb2ff,.5,3,[-.45,1.1,-1.6])},
+  npcs:[{id:'maxime',pos:[1.45,-1.8],h:1.78}],
+  hs:R=>[
+    {id:'maxime',k:'talk',l:'Parler à Maxime',p:[1.45,1.86,-1.8]},
+    {id:'ecran',k:'look',l:'L’écran de l’ordinateur',p:[-.45,1.32,-1.9],when:()=>!has('admin')&&!S.f.ecranRate},
+    {id:'poubelle',k:'look',l:'La corbeille',p:[-2.1,.62,-1.7]},
+    {id:'planning',k:'look',l:'Le planning',p:wp(R,'W',2.2,1.55)},
+    {id:'calendrier',k:'look',l:'Le calendrier',p:wp(R,'E',3.37,1.75)},
+    {id:'go_hall2',k:'go',l:'Retourner au hall',to:'hall',p:wp(R,'S',2.5,1.2)}]};
+function screenCanvas(){const c=document.createElement('canvas');c.width=512;c.height=316;const x=c.getContext('2d');x.fillStyle='#dfe3e8';x.fillRect(0,0,512,316);x.fillStyle='#c4c9d0';x.fillRect(0,0,512,26);x.fillStyle='#fff';x.fillRect(6,4,190,22);x.fillStyle='#d5d9df';x.fillRect(200,4,150,22);
+  x.font='12px Arial';x.fillStyle='#222';x.fillText('Administration · L’Œil de Vauclair',14,19);x.fillStyle='#555';x.fillText('Pétition : sauvons notre…',208,19);
+  x.fillStyle='#111';x.fillRect(0,26,512,290);x.fillStyle='#c9f';x.font='bold 22px Georgia';x.fillText('L’ŒIL DE VAUCLAIR',20,62);x.fillStyle='#888';x.font='13px Arial';x.fillText('Tableau de bord · connecté : oeil_de_vauclair',20,84);
+  x.fillStyle='#222';x.fillRect(20,100,220,90);x.fillRect(260,100,230,90);x.fillStyle='#c9f';x.font='bold 30px Arial';x.fillText('48 213',36,150);x.fillText('+312 %',276,150);x.fillStyle='#aaa';x.font='13px Arial';x.fillText('vues cette semaine',36,175);x.fillText('fréquentation bibliothèque',276,175);
+  x.fillStyle='#ddd';x.font='bold 15px Georgia';x.fillText('Brouillon : « La Dame blanche frappe encore »',20,225);x.fillStyle='#666';for(let i=0;i<4;i++)x.fillRect(20,240+i*16,300+((i*97)%150),7);return c}
+
+/* ---------- three.js scene ---------- */
+const cv=$('#gl');let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;inset:40% 16px auto;text-align:center">Ton navigateur ne permet pas l’affichage 3D (WebGL). Essaie avec un navigateur récent.</p>')}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x050608);
+const cam=new THREE.PerspectiveCamera(72,1,.05,60);cam.position.set(0,1.6,0);cam.rotation.order='YXZ';scene.add(cam);
+const torch=new THREE.SpotLight(0xfff0d0,1,16,.42,.75,1.2);scene.add(torch);scene.add(torch.target);
+const ANISO=renderer.capabilities.getMaxAnisotropy();
+function texFrom(c){const t=new THREE.CanvasTexture(c.c||c);t.encoding=THREE.sRGBEncoding;t.anisotropy=ANISO;return t}
+function mat(o){return new THREE.MeshStandardMaterial(Object.assign({roughness:.92,metalness:0},o))}
+function box(g,w,h,d,p,o){if(o.color)o.color=new THREE.Color(o.color);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(o));m.position.set(...p);g.add(m);return m}
+function plane(g,w,h,p,ry,o){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat(o));m.position.set(...p);m.rotation.y=ry;g.add(m);return m}
+function pl(g,c,i,d,p){const l=new THREE.PointLight(c,i,d,1.3);l.position.set(...p);g.add(l);return l}
+function lamp(g,p,c,i){const s=new THREE.Mesh(new THREE.SphereGeometry(.14,16,8,0,TAU,0,PI/2),new THREE.MeshStandardMaterial({color:c,emissive:0x0a2a14,roughness:.4,side:THREE.DoubleSide}));s.position.set(p[0],p[1]+.32,p[2]);g.add(s);
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(.015,.06,.32,10),new THREE.MeshStandardMaterial({color:0xb08d4a,metalness:.6,roughness:.4}));st.position.set(p[0],p[1]+.16,p[2]);g.add(st);pl(g,0xffd08a,.7,4,[p[0],p[1]+.25,p[2]])}
+function pend(g,p){const cord=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.9,6),new THREE.MeshBasicMaterial({color:0x111111}));cord.position.set(p[0],p[1]-.45,p[2]);g.add(cord);
+  const sh=new THREE.Mesh(new THREE.ConeGeometry(.35,.3,24,1,true),new THREE.MeshStandardMaterial({color:0x1f3b2c,roughness:.5,side:THREE.DoubleSide}));sh.position.set(p[0],p[1]-1,p[2]);g.add(sh);
+  const b=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:0xfff2d0}));b.position.set(p[0],p[1]-1.12,p[2]);g.add(b)}
+function buildRoom(id){const R=ROOMS[id];if(R.group)return R.group;const g=new THREE.Group(),{W,D,H}=R,PPM=150;
+  const walls={N:[0,-D,0,2*W],E:[W,0,-PI/2,2*D],S:[0,D,PI,2*W],W:[-W,0,PI/2,2*D]};
+  for(const k in walls){const[px,pz,ry,len]=walls[k];const c=mk(len,H,PPM);R.paint[k](c.x,len,H);plane(g,len,H,[px,H/2,pz],ry,{map:texFrom(c)})}
+  const fc=mk(2*W,2*D,90);R.paint.floor(fc.x,2*W,2*D);const fl=plane(g,2*W,2*D,[0,0,0],0,{map:texFrom(fc),roughness:.7});fl.rotation.x=-PI/2;
+  const cc=mk(2*W,2*D,60);R.paint.ceil(cc.x,2*W,2*D);const ce=plane(g,2*W,2*D,[0,H,0],0,{map:texFrom(cc)});ce.rotation.x=PI/2;
+  R.build(g,R);R.npcMeshes=[];
+  for(const n of R.npcs){const t=texFrom(personCanvas(LOOK[n.id]));const m=new THREE.Mesh(new THREE.PlaneGeometry(n.h*.5,n.h),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.5,roughness:.9,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.18,side:THREE.DoubleSide}));
+    m.position.set(n.pos[0],n.h/2,n.pos[1]);m.userData.hs=n.id;g.add(m);R.npcMeshes.push(m)}
+  R.group=g;return g}
+
+/* ---------- camera control ---------- */
+let yaw=0,pitch=0,vy=0,vp=0,tgt=null,fov=72;const mouse=new THREE.Vector2(0,0),aim=new THREE.Vector2(0,0);let drag=null,moved=0;
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?85:fov;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:performance.now()};moved=0;cv.setPointerCapture(e.pointerId);cv.classList.add('drag');tgt=null});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);const k=.0042*cam.fov/72;yaw+=dx*k;pitch+=dy*k;vy=dx*k;vp=dy*k;drag.x=e.clientX;drag.y=e.clientY;if(moved>8)hideHint()}
+  else hover()});
+cv.addEventListener('pointerup',e=>{cv.classList.remove('drag');if(drag&&moved<8)pick();drag=null});
+cv.addEventListener('pointercancel',()=>{drag=null;cv.classList.remove('drag')});
+cv.addEventListener('wheel',e=>{e.preventDefault();fov=Math.max(48,Math.min(82,fov+e.deltaY*.03));resize()},{passive:false});
+const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=1;
+  if(e.key==='Escape'){if(!$('#carnet').hidden)closeCarnet();else if(!$('#doc').hidden&&$('#docX').dataset.free)closeDoc()}
+  if((e.key==='c'||e.key==='C')&&!busy()&&$('#intro').hidden&&$('#end').hidden)openCarnet()});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+const ray=new THREE.Raycaster();
+function hitHS(){ray.setFromCamera(mouse,cam);const R=ROOMS[S.room];const hits=ray.intersectObjects(R.group.children,false);for(const h of hits){const id=h.object.userData.hs;if(id){const hs=curHS.find(q=>q.id===id);if(hs)return hs}else if(h.object.geometry.type==='PlaneGeometry'||h.object.geometry.type==='BoxGeometry')break}return null}
+function hover(){if(busy())return;const hs=hitHS();cv.classList.toggle('ptr',!!hs);for(const q of curHS)q.el.classList.toggle('hot',q===hs)}
+function pick(){if(busy())return;const hs=hitHS();if(hs)activate(hs)}
+function turnTo(p){const dx=p[0]-cam.position.x,dy=p[1]-cam.position.y,dz=p[2]-cam.position.z;tgt={yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(dy,Math.hypot(dx,dz))*.8}}
+
+/* ---------- hotspots + compass ---------- */
+const ICON={go:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  look:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>',
+  talk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg>'};
+let curHS=[];const V=new THREE.Vector3();
+function refreshHS(){const R=ROOMS[S.room],box=$('#hs');box.innerHTML='';const comp=$('#compass');comp.innerHTML='';
+  for(const[l,a]of[['N',0],['E',90],['S',180],['O',270]]){const s=document.createElement('span');s.textContent=l;s.dataset.a=a;comp.append(s)}
+  curHS=R.hs(R).filter(h=>!h.when||h.when());
+  for(const h of curHS){const b=document.createElement('button');b.className='hs '+h.k+(S.seen[h.id]&&h.k!=='go'?' seen':'');b.innerHTML=ICON[h.k]+`<span class="lbl">${h.l}</span>`;b.setAttribute('aria-label',h.l);
+    b.addEventListener('click',()=>{if(!busy())activate(h)});b.addEventListener('focus',()=>{if(!busy())turnTo(h.p)});box.append(b);h.el=b;h.v=new THREE.Vector3(...h.p);
+    const d=document.createElement('i');if(S.seen[h.id]&&h.k!=='go')d.className='seen';d.dataset.a=(Math.atan2(h.p[0],-h.p[2])*180/PI+360)%360;comp.append(d);h.dot=d}}
+function placeHS(){const w=innerWidth,h=innerHeight,head=((-yaw*180/PI)%360+360)%360,cw=$('#compass').clientWidth;
+  for(const q of curHS){V.copy(q.v).project(cam);const vis=V.z<1&&Math.abs(V.x)<1.1&&Math.abs(V.y)<1.1;q.el.style.opacity=vis?'':'0';q.el.style.pointerEvents=vis?'':'none';if(vis)q.el.style.transform=`translate(${(V.x+1)/2*w}px,${(1-V.y)/2*h}px)`}
+  for(const el of $('#compass').children){let rel=((+el.dataset.a-head+540)%360)-180;el.style.left=(cw/2+rel*cw/200)+'px';el.style.display=Math.abs(rel)>100?'none':''}}
+async function activate(h){S.seen[h.id]=1;h.el.classList.add('seen');if(h.dot)h.dot.className='seen';turnTo(h.p);sfx('blip');
+  if(h.k==='go')return go(h.to);if(h.k==='talk')return talk(h.id);return look(h.id)}
+
+/* ---------- UI plumbing ---------- */
+const busy=()=>!$('#talk').hidden||!$('#doc').hidden||!$('#dice').hidden||!$('#intro').hidden||!$('#end').hidden||!$('#carnet').hidden||!!going;
+function mkBtn(label,fn,cls){const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=label;b.addEventListener('click',fn,{once:true});return b}
+function makeUI(tx,ch,onLine){return{
+  say(text,who,cls){return new Promise(res=>{tx.className='line '+(who||'')+' '+(cls||'');tx.textContent=text;void tx.offsetWidth;onLine&&onLine(who);ch.innerHTML='';const b=mkBtn('Continuer',()=>res(),'main');ch.append(b);b.focus({preventScroll:true})})},
+  choose(prompt,opts){return new Promise(res=>{if(prompt!=null){tx.className='line d';tx.textContent=prompt;onLine&&onLine('d')}ch.innerHTML='';opts.forEach((o,i)=>ch.append(mkBtn(o.l,()=>res(i),o.cls)));ch.firstChild&&ch.firstChild.focus({preventScroll:true})})}}}
+let curNPC=null;
+const talkUI=makeUI($('#tText'),$('#tCh'));
+const docUI=makeUI($('#dqText'),$('#dqCh'));
+function openPanel(npc,title){$('#talk').hidden=false;curNPC=npc;$('#tName').textContent=npc?npc.name:title;$('#tRole').textContent=npc?npc.role:'';$('#tPor').style.display=npc?'':'none';$('#talk').style.gridTemplateColumns=npc?'':'minmax(0,1fr)';if(npc)drawPortrait($('#tPor'),npc.look)}
+function closePanel(){$('#talk').hidden=true;curNPC=null;refreshHS()}
+async function run(steps,ui){for(const s of steps){if(S.over)return;
+  if(typeof s==='function'){const r=s();if(Array.isArray(r))await run(r,ui);continue}
+  if(s.n!==undefined){if(s.who&&NPC[s.who]&&curNPC!==NPC[s.who]){const keep=curNPC;openPanel(NPC[s.who]);await ui.say(s.n,'n');openPanel(keep,$('#tName').textContent)}else await ui.say(s.n,'n')}
+  else if(s.m!==undefined)await ui.say(s.m,'m');
+  else if(s.d!==undefined)await ui.say(s.d,'d');
+  else if(s.clue)addClue(s.clue);
+  else if(s.piece)addPiece(s.piece);
+  else if(s.ask){const i=await ui.choose(s.ask,s.opts);await outcome(s.opts[i],ui)}
+  else if(s.roll){const band=await rollDice(s);await run(s[band]||[],ui)}}}
+async function outcome(o,ui){if(o.ok&&o.notion)gainXP(o.notion);if(o.r)await ui.say(o.r,'d',o.ok?'good':'bad');if(o.pr)losePR();if(o.then)await run(o.then,ui);return !!o.ok}
+async function talk(id){const n=NPC[id];openPanel(n);
+  if(!S.seen['t_'+id]){S.seen['t_'+id]=1;await run(n.greet,talkUI)}else await talkUI.say(n.again,'n');
+  while(!S.over){const tps=n.topics.filter(t=>!S.seen[id+'.'+t.id]&&(!t.when||t.when()));
+    const i=await talkUI.choose('Que veux-tu lui demander ?',tps.map(t=>({l:t.q})).concat([{l:'Partir',cls:'leave'}]));
+    if(i===tps.length)break;const t=tps[i];if(!t.repeat)S.seen[id+'.'+t.id]=1;await run(typeof t.steps==='function'?t.steps():t.steps,talkUI)}
+  if(!S.over)closePanel()}
+async function look(id){const L=LOOKS[id];openPanel(null,L.t);await run(typeof L.steps==='function'?L.steps():L.steps,talkUI);if(!S.over)closePanel()}
+
+/* ---------- state changes ---------- */
+function toast(t,k){const el=document.createElement('div');el.className='toast '+(k||'');el.textContent=t;$('#toasts').append(el);setTimeout(()=>el.remove(),4200);while($('#toasts').children.length>3)$('#toasts').firstChild.remove()}
+function hud(){const dots=(n,m)=>Array.from({length:m},(_,i)=>`<b class="${i<n?'':'off'}"></b>`).join('');$('#prD').innerHTML=dots(S.pr,2);$('#pvD').innerHTML=dots(S.pv,2);$('#xpN').textContent=S.xp;
+  const b=$('#cBadge');b.hidden=!S.unread;b.textContent=S.unread}
+function bump(sel){const e=$(sel);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+function addClue(id){if(has(id))return;S.clues.push(id);S.unread++;toast('Indice noté : '+CLUES[id][0],'clue');sfx('clue');bump('#bCarnet');hud();
+  if(has('exif')&&has('minuteur')&&!S.f.recoup){S.f.recoup=1;S.clues.push('recoup');S.unread++;setTimeout(()=>{toast('Recoupement : la photo de 21 h 04 tombe pile dans la plage du minuteur !','xp');gainXP('recoupement')},700)}}
+function addPiece(id){if(S.pieces.includes(id))return;S.pieces.push(id);S.unread++;toast('Pièce à analyser : '+PIECES[id].t,'clue');bump('#bCarnet');hud()}
+function gainXP(n){S.xp++;if(n&&!S.notions.includes(n))S.notions.push(n);toast('+1 point d’expérience · '+(NOTIONS[n]?NOTIONS[n].t:''),'xp');sfx('xp');bump('.chip.xp');hud()}
+function losePR(){S.pr--;toast('−1 Point de Raison : malus de −1 en Cool','bad');sfx('bad');hud();if(S.pr<=0)ending('raison')}
+function losePV(){S.pv--;toast('−1 Point de Vie : malus de −1 en Coriace','bad');sfx('bad');hud();if(S.pv<=0)ending('ko')}
+const STATN={cool:'Cool',charmeur:'Charmeur',coriace:'Coriace',fute:'Futé'};
+const BASE={cool:1,charmeur:1,coriace:0,fute:1};
+const statVal=k=>BASE[k]-(k==='cool'?2-S.pr:0)-(k==='coriace'?2-S.pv:0);
+
+/* ---------- dice ---------- */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function face(el,n){el.innerHTML=Array.from({length:9},(_,i)=>`<i class="${PIPS[n].includes(i)?'on':''}"></i>`).join('');el.setAttribute('aria-label','dé : '+n)}
+const d6=()=>1+Math.floor(Math.random()*6);
+function rollDice(r){return new Promise(res=>{const m=$('#dice'),adv=r.adv&&r.adv(),dis=r.dis&&r.dis(),base=statVal(r.roll);
+  $('#dTitle').textContent='Test de '+STATN[r.roll];$('#dDesc').textContent=r.why;
+  const mods=[`${STATN[r.roll]} ${base>=0?'+':''}${base}`];if(r.roll==='cool'&&S.pr<2)mods.push('(malus de Points de Raison inclus)');if(adv&&!dis)mods.push('Avantage : tu relances ton plus mauvais dé');if(dis&&!adv)mods.push('Désavantage : tu relances ton meilleur dé');
+  $('#dMods').textContent=mods.join(' · ');const xb=$('#dXp');xb.checked=false;xb.disabled=S.xp<1;$('#dXpL').style.opacity=S.xp<1?.45:1;
+  const D1=$('#d1'),D2=$('#d2');face(D1,6);face(D2,6);D1.className=D2.className='die';$('#dRes').textContent='';$('#dRes').className='';m.hidden=false;const go=$('#dGo');go.textContent='Lancer les dés';go.focus();
+  go.onclick=async()=>{go.onclick=null;go.disabled=true;xb.disabled=true;const spend=xb.checked;if(spend){S.xp--;hud()}
+    D1.classList.add('roll');D2.classList.add('roll');sfx('dice');for(let i=0;i<8;i++){face(D1,d6());face(D2,d6());await wait(80)}D1.classList.remove('roll');D2.classList.remove('roll');
+    let a=d6(),b=d6();face(D1,a);face(D2,b);let note='';
+    if(adv!==dis){await wait(500);const first=adv?a<=b:a>=b,el=first?D1:D2,old=first?a:b,nw=d6();el.classList.add('roll');sfx('dice');await wait(400);el.classList.remove('roll');
+      const keep=adv?Math.max(old,nw):Math.min(old,nw);if(first)a=keep;else b=keep;
+      face(el,keep);el.classList.add('kept');note=` (relance : ${nw}, tu gardes ${keep})`}
+    const tot=a+b+base+(spend?1:0),band=tot>=10?'full':tot>=7?'mixed':'fail';
+    $('#dRes').className=band;$('#dRes').textContent=`${a} + ${b} ${base>=0?'+':'−'} ${Math.abs(base)}${spend?' + 1':''} = ${tot} · `+{full:'Réussite totale !',mixed:'Réussite… avec un prix',fail:'Échec'}[band];
+    $('#dMods').textContent+=note;sfx(band==='fail'?'bad':'xp');go.disabled=false;go.textContent='Continuer';go.focus();go.onclick=()=>{go.onclick=null;m.hidden=true;res(band)}}})}
+
+/* ---------- carnet ---------- */
+let tab='indices';
+function openCarnet(){$('#carnet').hidden=false;S.unread=0;hud();renderCarnet();$('#cClose').focus()}
+function closeCarnet(){$('#carnet').hidden=true}
+$('#bCarnet').onclick=()=>{if($('#carnet').hidden){if(!busy())openCarnet()}else closeCarnet()};$('#cClose').onclick=closeCarnet;
+document.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderCarnet()});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lvl(xp){const T=[5,6,7,8,10];let l=0,left=xp;while(l<5&&left>=T[l]){left-=T[l];l++}return{l,left,need:T[l]||0}}
+function renderCarnet(){document.querySelectorAll('.ctabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));const B=$('#cBody');
+  if(tab==='indices')B.innerHTML=S.clues.length?S.clues.slice().reverse().map(i=>`<div class="clue"><b>${esc(CLUES[i][0])}</b>${esc(CLUES[i][1])}<br><small>${esc(CLUES[i][2])}</small></div>`).join(''):'<p class="empty">Aucun indice pour l’instant. Examine les lieux et interroge les témoins.</p>';
+  if(tab==='pieces')B.innerHTML=S.pieces.length?S.pieces.map(p=>{const P=PIECES[p],done=P.qs.filter((q,i)=>S.ans[p+i]!==undefined).length;return `<div class="piece"><div><b>${esc(P.t)}</b><br><small>${esc(P.sub)} · ${done}/${P.qs.length} questions</small></div><button class="btn main" data-p="${p}">${done===P.qs.length?'Revoir':'Analyser'}</button></div>`}).join('')+'<p class="empty">Repérer un biais, un sophisme ou une bonne méthode rapporte 1 point d’expérience.</p>':'<p class="empty">Aucune pièce. Les témoignages, photos et articles que tu récupères arrivent ici.</p>';
+  if(tab==='fiche'){const L=lvl(S.xp);B.innerHTML=`<h3 style="font-family:'Special Elite',monospace;font-weight:400;margin:0 0 6px">Journaliste · niveau ${L.l}</h3><div class="stats">${Object.keys(STATN).map(k=>`<div><b>${statVal(k)>=0?'+':''}${statVal(k)}</b>${STATN[k]}</div>`).join('')}</div>
+    <p>Points de Raison : ${S.pr}/2 · Points de Vie : ${S.pv}/2</p><p>Points d’expérience : <b>${S.xp}</b>. Avant un jet, tu peux en dépenser 1 pour +1. À la fin, ceux qui restent font monter de niveau.</p>${L.need?`<div class="meter"><i style="width:${L.left/L.need*100}%"></i></div><small>${L.left}/${L.need} vers le niveau ${L.l+1}</small>`:''}
+    <h3>Méthodologie</h3><p style="margin:0">Ton objectif est de « debunker » le mystère. Ta déontologie t’interdit de rapporter un fait que tu sais faux ou que tu n’as pas vérifié : recherches documentaires et terrain, témoins interrogés et recoupés.</p>`}
+  if(tab==='notions')B.innerHTML=S.notions.length?S.notions.map(n=>`<div class="clue" style="border-color:var(--good)"><b>${esc(NOTIONS[n].t)}</b>${esc(NOTIONS[n].d)}<br><small>Livret : ${esc(NOTIONS[n].l)}</small></div>`).join(''):'<p class="empty">Les notions des livrets de connaissances que tu repères s’afficheront ici.</p>';
+  B.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{closeCarnet();analyze(b.dataset.p)});
+  $('#cCount').textContent=`${S.clues.length} indice${S.clues.length>1?'s':''} · ${S.xp} XP`}
+
+/* ---------- analysis ---------- */
+function openDoc(t,html,free){$('#doc').hidden=false;$('#docT').textContent=t;$('#docView').innerHTML=html;$('#docList').innerHTML='';$('#dqText').textContent='';$('#dqCh').innerHTML='';$('#docX').dataset.free=free?'1':'';$('#docX').hidden=!free}
+function closeDoc(){$('#doc').hidden=true;refreshHS()}
+$('#docX').onclick=closeDoc;
+function drawPhoto(c){if(!c)return;const x=c.getContext('2d');x.scale(c.width/4.2,c.width/4.2);sky(x,0,0,4.2,3,{s:11,rain:1,low:'#1a2438'});
+  x.fillStyle='#2a2622';x.fillRect(.4,.6,3.4,2.4);x.fillStyle='#3a342e';x.beginPath();x.moveTo(.3,.62);x.lineTo(2.1,.15);x.lineTo(3.9,.62);x.fill();
+  for(const wx of[.7,3])x.fillStyle='#120f0d',x.fillRect(wx,1.9,.5,.8);x.fillStyle='rgba(243,198,107,.8)';x.fillRect(.7,1.9,.5,.8);
+  x.fillStyle='#0f1420';x.beginPath();x.moveTo(1.6,2.2);x.lineTo(1.6,1);x.arc(2.1,1,.5,PI,0);x.lineTo(2.6,2.2);x.fill();
+  const g=x.createRadialGradient(2.12,1.3,.02,2.12,1.4,.55);g.addColorStop(0,'rgba(235,242,255,.95)');g.addColorStop(.5,'rgba(200,215,240,.5)');g.addColorStop(1,'rgba(150,170,210,0)');x.fillStyle=g;x.beginPath();x.ellipse(2.12,1.45,.3,.62,0,0,TAU);x.fill();
+  x.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<2000;i++)x.fillRect(Math.random()*4.2,Math.random()*3,.01,.01);x.fillStyle='#111';x.fillRect(0,2.8,4.2,.2)}
+async function analyze(pid){const P=PIECES[pid];openDoc(P.t,P.view(),false);if(pid==='photo')drawPhoto($('#photoCv'));
+  const list=()=>{$('#docList').innerHTML=P.qs.map((q,i)=>{const a=S.ans[pid+i];if(a!==undefined)return `<li class="${a?'ok':'ko'}">${esc(q.p)}</li>`;if(q.need&&!has(q.need))return `<li class="lock">${esc(q.needT)}</li>`;return ''}).join('')};list();
+  for(let i=0;i<P.qs.length;i++){const q=P.qs[i];if(S.ans[pid+i]!==undefined||(q.need&&!has(q.need)))continue;const k=await docUI.choose(q.p,q.opts);const o=q.opts[k];S.ans[pid+i]=!!o.ok;list();await outcome(o,docUI);if(S.over)return}
+  $('#dqText').className='line d';$('#dqText').textContent=P.qs.some((q,i)=>S.ans[pid+i]===undefined)?'Il te manque des indices pour aller plus loin sur cette pièce.':'Analyse terminée.';
+  $('#dqCh').innerHTML='';const b=mkBtn('Fermer',closeDoc,'main');$('#dqCh').append(b);b.focus();$('#docX').hidden=false;$('#docX').dataset.free='1'}
+
+/* ---------- final dossier ---------- */
+const FINAL=[{p:'Qui est derrière la Dame blanche ?',opts:['Adèle Marchand, l’ancienne bibliothécaire','Odile, la bibliothécaire','Inès, la lycéenne','Maxime, le volontaire','Personne : c’est un reflet de la lune'],ok:3},
+  {p:'Comment ?',opts:['Un photomontage diffusé sur les réseaux','Le reflet de la lune dans la vitre','Un mini vidéoprojecteur sur minuteur, projeté sur le voilage','Un drap blanc agité au bout d’une perche'],ok:2},
+  {p:'Pourquoi ?',opts:['Pour gagner de l’argent avec la publicité du blog','Pour attirer l’attention sur la bibliothèque avant le vote de fermeture','Pour effrayer Odile et prendre sa place','Pour une simple blague d’Halloween'],ok:1}];
+$('#bBoucler').onclick=async()=>{closeCarnet();openDoc('Boucler l’enquête','<p style="margin:0">Ta rédaction attend ton article. Réponds aux trois questions du dossier. Tu peux revenir enquêter si tu n’es pas prêt·e : ferme cette fenêtre.</p>',true);
+  const res=[];for(const q of FINAL){const k=await docUI.choose(q.p,q.opts.map(l=>({l})));res.push(k===q.ok)}
+  const k=await docUI.choose('Dernière étape : quel titre donnes-tu à ton article ?',[{l:'« LA DAME BLANCHE DE VAUCLAIR EXISTE : NOUS L’AVONS VUE ! »'},{l:'« Le fantôme de la bibliothèque était un vidéoprojecteur : un volontaire voulait sauver l’établissement »'},{l:'« SCANDALE : un employé MANIPULE toute la ville ! »'}]);
+  if(k===1)gainXP('surenchere');ending(res.every(Boolean)?'win':'wrong',{res,headline:k})};
+
+/* ---------- endings ---------- */
+const TRUTH='Maxime, volontaire en service civique, a caché un mini vidéoprojecteur derrière les recueils de poésie. Un minuteur l’allumait de 21 h 00 à 21 h 15 les soirs où il fermait seul, et le voilage de la fenêtre servait d’écran. Il a créé le blog L’Œil de Vauclair deux jours avant la première « apparition » pour amplifier la rumeur, dans l’espoir de sauver la bibliothèque avant le vote du 12 décembre.';
+function ending(kind,o={}){S.over=true;$('#talk').hidden=true;$('#doc').hidden=true;$('#dice').hidden=true;$('#carnet').hidden=true;const L=lvl(S.xp);let t,h;
+  const notions=S.notions.length?`<h3>Notions repérées (${S.notions.length})</h3><p style="margin:0">${S.notions.map(n=>esc(NOTIONS[n].t)).join(' · ')}</p>`:'';
+  if(kind==='win'){t='Mystère résolu';const hl=o.headline===1?'Ton article, factuel et vérifié, fait la une du Courrier. La semaine suivante, le conseil municipal reporte le vote : la bibliothèque a montré qu’elle comptait pour les habitants.':o.headline===0?'Ton titre sensationnel trahit ton enquête : tes lecteurs croient que tu confirmes le fantôme. La déontologie journalistique en prend un coup.':'Ton titre racoleur fait le buzz… et Maxime est harcelé en ligne. Les faits étaient justes, le traitement ne l’était pas.';
+    h=`<span class="stamp endstamp">CLASSÉ · EXPLICATION RATIONNELLE</span><p>${TRUTH}</p><p>${hl}${S.f.anonyme?' Comme promis, tu n’as pas publié le nom de Maxime.':''}</p><h3>Bilan</h3><p style="margin:0">${S.xp} point${S.xp>1?'s':''} d’expérience conservé${S.xp>1?'s':''} · niveau ${L.l} atteint${L.l>=2?' : un deuxième talent et +1 en Coriace ou en Cool pour ta prochaine enquête.':L.l===1?' : tu peux choisir un deuxième talent pour ta prochaine enquête.':'. Il faut 5 points pour passer au niveau 1.'} · ${S.pr}/2 Points de Raison</p>${notions}`}
+  else{t=kind==='raison'?'Tu quittes l’enquête':kind==='ko'?'K.O. !':'Dossier mal refermé';
+    const why=kind==='raison'?'Tu n’as plus de Points de Raison : terrorisé·e, tu quittes la bibliothèque en courant, persuadé·e d’avoir vu un fantôme.':kind==='ko'?'Une avalanche de livres t’envoie au tapis. Odile te ramène un thé, mais ton enquête s’arrête là.':`Tes conclusions ne tiennent pas (${o.res.filter(Boolean).length}/3 bonnes réponses).`;
+    h=`<span class="stamp endstamp">ÉCHEC</span><p>${why}</p><p>Comme le prévoient les règles, ton organisation dépêche une deuxième équipe pour vérifier. Voici ce qu’elle a découvert :</p><p>${TRUTH}</p><p>Les points d’expérience non utilisés sont perdus.</p>${notions}`}
+  $('#endT').textContent=t;$('#endBody').innerHTML=h;$('#end').hidden=false;$('#bAgain').focus();sfx(kind==='win'?'xp':'bad')}
+$('#bAgain').onclick=()=>{S=fresh();for(const k in ROOMS){const R=ROOMS[k];if(R.ghost){R.ghost.material.opacity=0;R.beam.material.opacity=0}}$('#end').hidden=true;enter('hall');hud()};
+
+/* ---------- rooms / transitions ---------- */
+let going=0,curGroup=null;
+function enter(id){const R=ROOMS[id];if(curGroup)scene.remove(curGroup);curGroup=buildRoom(id);scene.add(curGroup);S.room=id;yaw=R.start;pitch=0;vy=vp=0;tgt=null;
+  torch.intensity=R.torch;$('#place').innerHTML=`${R.name}<small>Bibliothèque de Vauclair · ${id==='hall'&&!S.f.salle?'20 h 58':'21 h 0'+Math.min(9,1+S.clues.length/3|0)}</small>`;refreshHS();audioRoom(R)}
+async function go(id){going=1;sfx('step');$('#fade').classList.add('on');const f0=fov;for(let i=0;i<12;i++){cam.fov=Math.max(40,cam.fov-1.6);cam.updateProjectionMatrix();await wait(30)}
+  enter(id);resize();$('#fade').classList.remove('on');await wait(450);going=0;
+  if(id==='salle'&&!S.f.salle){S.f.salle=1;apparition()}}
+async function apparition(){const R=ROOMS.salle;S.f.ghost=1;refreshHS();tgt={yaw:0,pitch:.12};sfx('whisper');for(let i=0;i<=30;i++){R.ghost.material.opacity=i/30*.9;await wait(40)}
+  openPanel(null,'Le fonds ancien');await talkUI.say('Devant la grande fenêtre, une silhouette blanche se dresse et ondule. Un murmure glacé parcourt la salle. Ton cœur s’emballe.','d');
+  await run([{roll:'cool',why:'Garder ton sang-froid face à l’apparition',adv:()=>false,dis:()=>false,
+    full:[{d:'Tu respires lentement et tu observes. La silhouette a des bords trop nets, et de fines lignes horizontales la traversent… comme une image projetée.'},{clue:'scintille'},()=>{gainXP('observation')}],
+    mixed:[{d:'Tu restes, mais tes mains tremblent : ta lampe t’échappe et roule sous la table. Le temps de la récupérer, tu n’as rien pu observer.'}],
+    fail:[{d:'Tu recules en criant et heurtes une chaise. Pendant une seconde, tu y as cru.'},()=>{losePR()}]}],talkUI);
+  if(!S.over){await talkUI.say('La silhouette continue d’onduler en silence. Prends le temps d’examiner la salle.','d');closePanel()}}
+function ghostOff(){const R=ROOMS.salle;R.ghost.material.opacity=0;R.beam.material.opacity=0;S.f.ghost=0;sfx('off')}
+
+/* ---------- audio ---------- */
+let AC=null,master=null,room=null,rain=null,muted=false;
+function audioInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.55;master.connect(AC.destination);
+  const len=AC.sampleRate*3,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5}
+  const wb=AC.createBuffer(1,len,AC.sampleRate),wd=wb.getChannelData(0);for(let i=0;i<len;i++)wd[i]=Math.random()*2-1;AC.nb=buf;AC.wb=wb;
+  const s1=AC.createBufferSource();s1.buffer=buf;s1.loop=true;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=300;room=AC.createGain();room.gain.value=.25;s1.connect(lp).connect(room).connect(master);s1.start();
+  const s2=AC.createBufferSource();s2.buffer=wb;s2.loop=true;const hp=AC.createBiquadFilter();hp.type='bandpass';hp.frequency.value=2500;hp.Q.value=.4;rain=AC.createGain();rain.gain.value=.05;s2.connect(hp).connect(rain).connect(master);s2.start();audioRoom(ROOMS[S.room])}catch(e){AC=null}}
+function audioRoom(R){if(!AC)return;rain.gain.setTargetAtTime(R.rain,AC.currentTime,.5);room.gain.setTargetAtTime(R.dark?.45:.22,AC.currentTime,.5)}
+function sfx(k){if(!AC||muted)return;const t=AC.currentTime;const env=(g,a,dur)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur)};
+  if(k==='blip'||k==='clue'||k==='xp'||k==='bad'){const o=AC.createOscillator(),g=AC.createGain();o.type=k==='bad'?'sawtooth':'triangle';const f={blip:660,clue:520,xp:784,bad:150}[k];o.frequency.setValueAtTime(f,t);if(k==='xp')o.frequency.setValueAtTime(1046,t+.09);if(k==='clue')o.frequency.setValueAtTime(780,t+.08);env(g,k==='bad'?.12:.16,k==='blip'?.12:.3);o.connect(g).connect(master);o.start(t);o.stop(t+.35)}
+  if(k==='dice'||k==='step'||k==='off'){for(let i=0;i<(k==='dice'?5:k==='step'?3:1);i++){const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=AC.wb;f.type='bandpass';f.frequency.value=k==='dice'?3000:k==='off'?900:250;const tt=t+i*(k==='step'?.28:.06);g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(k==='step'?.5:.3,tt+.005);g.gain.exponentialRampToValueAtTime(.0001,tt+.08);s.connect(f).connect(g).connect(master);s.start(tt,Math.random()*2,.1)}}
+  if(k==='whisper'){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();s.buffer=AC.wb;f.type='bandpass';f.Q.value=9;f.frequency.value=1100;l.frequency.value=3.3;lg.gain.value=500;l.connect(lg).connect(f.frequency);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+1);g.gain.linearRampToValueAtTime(0,t+3.5);s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+3.6);l.start(t);l.stop(t+3.6);
+    const o=AC.createOscillator(),og=AC.createGain();o.frequency.value=55;og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.25,t+1.2);og.gain.linearRampToValueAtTime(0,t+4);o.connect(og).connect(master);o.start(t);o.stop(t+4)}}
+$('#bSon').onclick=()=>{audioInit();muted=!muted;$('#bSon').setAttribute('aria-pressed',!muted);$('#bSon').textContent=muted?'Son coupé':'Son';if(master)master.gain.value=muted?0:.55};
+
+/* ---------- loop ---------- */
+let hintT=null;function hideHint(){$('#hint').style.opacity=0}
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!drag){if(tgt){let d=((tgt.yaw-yaw+PI)%TAU+TAU)%TAU-PI;yaw+=d*Math.min(1,dt*5);pitch+=(tgt.pitch-pitch)*Math.min(1,dt*5);if(Math.abs(d)<.002&&Math.abs(tgt.pitch-pitch)<.002)tgt=null}
+    else{yaw+=vy;pitch+=vp;vy*=.9;vp*=.9}
+    const kb=1.6*dt;if(!busy()||!$('#talk').hidden){if(keys['arrowleft']||keys['q'])yaw+=kb;if(keys['arrowright']||keys['d'])yaw-=kb;if(keys['arrowup']||keys['z'])pitch+=kb*.7;if(keys['arrowdown']||keys['s'])pitch-=kb*.7}}
+  pitch=Math.max(-1.25,Math.min(1.25,pitch));cam.rotation.set(pitch,yaw,0);
+  if(!going){const tf=innerWidth<innerHeight?85:fov;cam.fov+=(tf-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix()}
+  aim.lerp(drag?new THREE.Vector2(0,0):mouse,Math.min(1,dt*6));ray.setFromCamera(aim,cam);torch.position.copy(cam.position);torch.target.position.copy(ray.ray.origin).addScaledVector(ray.ray.direction,6);
+  const R=ROOMS[S.room];if(R.npcMeshes)for(const m of R.npcMeshes)m.rotation.y=Math.atan2(cam.position.x-m.position.x,cam.position.z-m.position.z);
+  if(R.ghost&&S.f.ghost){const fl=.95+Math.sin(now*.003)*.08+(Math.random()<.04?-.3:0);R.ghost.material.opacity+=(fl-R.ghost.material.opacity)*.2;R.ghost.position.y=2.35+Math.sin(now*.0011)*.04;R.beam.material.opacity=.022+Math.sin(now*.005)*.006}
+  if(R.led)R.led.visible=!has('projecteur')&&Math.sin(now*.004)>-.3;
+  renderer.render(scene,cam);placeHS();requestAnimationFrame(frame)}
+
+/* ---------- boot ---------- */
+function start(data){if(data&&data.S){S=Object.assign(fresh(),data.S);$('#intro').hidden=true;if(S.f.salle&&!has('projecteur'))S.f.ghost=1}
+  enter(S.room);if(S.room==='salle'&&S.f.ghost)ROOMS.salle.ghost.material.opacity=.7;resize();hud();requestAnimationFrame(frame)}
+$('#bStart').onclick=()=>{$('#intro').hidden=true;audioInit();hintT=setTimeout(hideHint,12000)};
+try{window.claude?.hot?.snapshot?.(()=>({S:JSON.parse(JSON.stringify(S))}))}catch(e){}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
