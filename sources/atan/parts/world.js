@@ -1,6 +1,6 @@
 /* ---------- build the manor ---------- */
 const hsList=[],CH={},CHARS=[],LSET={ext:[],int:[],att:[],cav:[]};
-let gateL,gateR,carG,vanG,burDoor,labDoor,drape,pivot,bobM,crystal,sparkS,sparkL,arcs=[],beams=[],laserL,bulbM,teaG,fireL,dust,labLights=[];
+const VANW=1.02;let gateL,gateR,carG,vanG,burDoor,labDoor,drape,pivot,bobM,crystal,sparkS,sparkL,arcs=[],beams=[],laserL,bulbM,teaG,fireL,dust,labLights=[];
 const MX=10.5,MZ=-1;
 function stoneBase(x,w,h,o={}){const c=o.c||'#5a5650';x.fillStyle=shade(c,-.35);x.fillRect(0,0,w,h);srand(o.s||5);const bh=o.bh||.42;
   for(let j=0;j<h/bh+1;j++){let i=-(j%2)*.4-rnd()*.2;while(i<w){const bw=.55+rnd()*.55;x.fillStyle=shade(c,(rnd()-.55)*.3);x.fillRect(i+.012,j*bh+.012,bw-.024,bh-.024);i+=bw}}
@@ -52,8 +52,10 @@ function buildWorld(){
   /* camionnette de Paul */
   {const b=box(4.6,1.7,1.9,[0,1.15,0],{color:'#8f8f8a',roughness:.6}),cab=box(1.2,.7,1.8,[1.75,1.5,0],{color:'#10161c',roughness:.2}),ws=[];for(const[wx,wz]of[[-1.4,.95],[1.5,.95],[-1.4,-.95],[1.5,-.95]]){const w=cyl(.36,.36,.2,[wx,.36,wz],{color:'#0c0c0c'},14);w.rotation.x=PI/2;ws.push(w)}
     const{c,x}=mk(4.6,1.7,90);x.fillStyle='#a9a9a4';x.fillRect(0,0,4.6,1.7);x.fillStyle='#b8322a';x.fillRect(0,1.1,4.6,.22);T(x,'TÉLÉ VAL-DE-BRUME',2,.55,.34,{c:'#1d2a4a',w:700,f:'Arial,sans-serif',max:3.4});T(x,'l’info en direct',2,.92,.18,{c:'#b8322a',f:'Arial,sans-serif'});
-    const sd=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.7),mat({map:texFrom(c)}));sd.position.set(0,1.15,-.96);sd.rotation.y=PI;const dish=cyl(.5,.1,.2,[-1,2.15,0],{color:'#cfcfcf'},16);
-    vanG=grp(b,cab,dish,...ws);vanG.add(sd);vanG.visible=false}
+    const sd=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.7),mat({map:texFrom(c)}));sd.position.set(0,1.15,-.96);sd.rotation.y=PI;const dish=cyl(.45,.08,.18,[-1.2,2.07,0],{color:'#cfcfcf'},16);
+    vanG=grp(b,cab,dish,...ws);vanG.add(sd);vanG.visible=false;dish.userData.keep=1;
+    {const{c,x}=mk(2.4,.7,120);x.fillStyle='rgba(246,244,238,.96)';x.fillRect(0,0,2.4,.7);x.fillStyle='#b8322a';x.fillRect(0,.54,2.4,.07);T(x,'TÉLÉ VAL-DE-BRUME',1.2,.24,.23,{c:'#1d2a4a',w:700,f:'Arial,sans-serif',max:2.2});T(x,'l’info en direct',1.2,.44,.13,{c:'#b8322a',f:'Arial,sans-serif'});
+      const tm=mat({map:texFrom(c),roughness:.5});for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.7),tm);m.position.set(-1.1,1.3,s*VANW);m.rotation.y=s>0?0:PI;m.userData.keep=1;m.visible=false;vanG.add(m)}}}
   /* jardin */
   for(const[hx,hz,hw,hd,hh]of[[-9.5,14.6,4,1.3,2.2],[-3.6,12.6,1.4,3.6,2.6],[5.2,14.4,5.5,1.4,2.4],[12.5,11.5,3,2.4,2.8],[3.6,9.2,1.2,2,1.9],[-10.5,7.2,2.4,1.6,2.3]]){srand(hx*7+hz|0);
     for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.9,8,6),mat({color:new THREE.Color(shade('#15281a',(rnd()-.5)*.4)),roughness:1}));m.scale.set(hw/2*(.5+rnd()*.5),hh/2*(.7+rnd()*.5),hd/2*(.6+rnd()*.6));m.position.set(hx+(rnd()-.5)*hw*.6,hh*.42,hz+(rnd()-.5)*hd*.5);W3.add(m)}obst(hx-hw/2,hx+hw/2,hz-hd/2,hz+hd/2)}
