@@ -18,6 +18,14 @@ function planks(x,w,h,c,s=3,pw=.18){srand(s);for(let j=0;j<h;j+=pw){let i=-rnd()
 function frame2(x,X,Y,W,H,paint){shadowBox(x,X-.08,Y-.08,W+.16,H+.16);const fg=x.createLinearGradient(X,Y,X+W,Y+H);fg.addColorStop(0,'#d8b45a');fg.addColorStop(.5,'#7a5a1e');fg.addColorStop(1,'#c9a55a');x.fillStyle=fg;x.fillRect(X-.1,Y-.1,W+.2,H+.2);x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();paint();x.restore()}
 function L(set,l){LSET[set].push(l);return l}
 function grp(...ms){const g=new THREE.Group();for(const m of ms){W3.remove(m);g.add(m)}W3.add(g);return g}
+/* vraies peintures du domaine public (Art Institute of Chicago, CC0) dans le cadre Poly Haven ; image chargée après coup */
+function hang(n,x,y,z,ry,W,H,o={}){const g=MODELS.fancy_picture_frame_01;if(!g)return null;const rot=H>W,L=rot?H:W,S=rot?W:H,s=g.scene.clone();
+  const A=(L*.894)/(S*.862),cw=512,ch=Math.round(cw/A),c=document.createElement('canvas');c.width=cw;c.height=ch;const cx=c.getContext('2d');cx.fillStyle='#1c1612';cx.fillRect(0,0,cw,ch);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=ANISO;const pm=new THREE.MeshStandardMaterial({map:t,roughness:.62,metalness:0,emissive:0xffffff,emissiveMap:t,emissiveIntensity:o.em==null?.22:o.em});
+  s.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true;if(/canvas/.test(m.material.name))m.material=pm}});
+  const i=new Image();i.onload=()=>{const uw=rot?ch:cw,uh=rot?cw:ch,k=Math.max(uw/i.width,uh/i.height),sw=uw/k,sh=uh/k;cx.save();if(rot){cx.translate(cw/2,ch/2);cx.rotate(PI/2);cx.translate(-uw/2,-uh/2)}
+    cx.drawImage(i,(i.width-sw)/2,(i.height-sh)*(o.fy==null?.3:o.fy),sw,sh,0,0,uw,uh);cx.restore();t.needsUpdate=true};i.src=AS+'p/'+n+'.webp';
+  s.scale.set(L/.603,S/.464,Math.min(2.6,S/.464));s.position.set(x,y,z);s.rotation.set(0,ry||0,rot?PI/2:0);W3.add(s);s.updateMatrixWorld(true);return s}
 function placeNPC(id,x,z,ry){const c=CH[id];c.visible=true;c.position.set(x,0,z);c.rotation.y=ry;c.userData.ry=ry}
 function hideNPC(id){CH[id].visible=false}
 
@@ -92,6 +100,8 @@ function buildWorld(){
   box(.55,2.3,.4,[0,1.15,-3.75],{map:dwood});{const{c,x}=mk(.5,.5,200);x.fillStyle='#2a1c12';x.fillRect(0,0,.5,.5);clock(x,.25,.25,.2,6,10);const f=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),mat({map:texFrom(c)}));f.position.set(0,1.85,-3.54);W3.add(f)}obst(-.3,.3,-4,-3.5);
   box(1.3,.05,.4,[-2.7,.85,4.2],{map:dwood}).rotation.y=PI/2;obst(-3,-2.5,3.5,4.9);plant(2.5,5.3);
   pend([0,4.2,1.5]);L('int',spotDown(0xffc98a,1.5,[0,3.1,1.5]));L('int',pl(0xffb870,.4,8,[0,3.6,-2]));
+  hang('bierstadt_brook',3,2.25,-2.3,-PI/2,1.24,1.54,{fy:.5});hang('regnault_woman',3,2.2,3.95,-PI/2,1.34,1.64);hang('gerard_tortoni',-3,2.2,3.95,PI/2,1.54,1.84);hang('rousseau_pool',-3,2.3,-2.2,PI/2,1.44,1.24,{fy:.5});
+  hang('forbes_fullerton',-7,2.45,-4,0,1.54,1.64);hang('inness_catskill',-3,2.15,-2.2,-PI/2,1.44,1.14,{fy:.5});
   /* ===== bureau ===== */
   const bp={paper:'#5a2f2a',wood:'#2e1d12',trim:'#8f8672',dado:1};
   BUR=room(-11,-3,-4,4,3.4,{

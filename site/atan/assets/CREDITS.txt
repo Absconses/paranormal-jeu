@@ -27,3 +27,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Peintures et gravures (dossier p/) : Art Institute of Chicago, images du domaine public (CC0), https://www.artic.edu/open-access
+- forbes_fullerton : James Forbes, Alexander N. Fullerton, 1865 (image teintée)
+- gerard_tortoni : attribué à François Gérard, Monsieur Tortoni, vers 1820
+- regnault_woman : Henri Regnault, Portrait of a Young Woman, 1863
+- bierstadt_brook : Albert Bierstadt, Mountain Brook, 1863
+- rousseau_pool : Théodore Rousseau, Landscape, vers 1835
+- inness_catskill : George Inness, Catskill Mountains, 1870
+- Cadre : fancy_picture_frame_01, Poly Haven (CC0)

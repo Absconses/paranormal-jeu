@@ -111,6 +111,7 @@ function buildWorld(){
   box(.04,2.3,.04,[40.8,1.15,-7.3],{color:'#888'},false);
   cvPlane(1,2.2,200,(x,w,h)=>{x.fillStyle='#1c3a2a';x.fillRect(0,0,w,h);T(x,'FESTIVAL',w/2,.25,.13,{c:'#e9c46a',w:700});T(x,'DE NESSIE',w/2,.42,.12,{c:'#e9c46a',w:700});x.fillStyle='#3f8a4a';x.beginPath();x.moveTo(.4,1.4);x.quadraticCurveTo(.38,.8,.55,.65);x.quadraticCurveTo(.7,.6,.72,.72);x.lineTo(.58,.75);x.quadraticCurveTo(.5,1,.55,1.4);x.fill();
     x.fillStyle='#2a5a8a';x.fillRect(0,1.35,w,.2);T(x,'12 · 13 · 14 décembre',w/2,1.72,.07,{c:'#f3efe2',w:700});T(x,'Glenmorran, le loch aux légendes',w/2,1.85,.045,{c:'#f3efe2',max:.9});T(x,'Imprimerie des Highlands · 05/11',w/2,2.12,.03,{c:'#aaa'})},[40.8,1.3,-7.25],0);
+  poster('kakemono',40.8,1.3,-7.244,0,1,2.2);
   /* rangées de chaises */
   for(const z of[-2.8,-1.6,-.4,.8,2]){for(const cx of[32.4,33.2,34,34.8,35.6,38.4,39.2,40,40.8,41.6])if(!place('plastic_monobloc_chair_01',cx,0,z,PI,{cast:false}))chair(cx,z,PI);obst(32,36,z-.32,z+.3);obst(38,42,z-.32,z+.3)}
   /* table de presse, buffet */

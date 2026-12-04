@@ -29,3 +29,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Peintures et gravures (dossier p/) : Art Institute of Chicago, images du domaine public (CC0), https://www.artic.edu/open-access
+- inness_marine : George Inness, A Marine, vers 1874-75
+- homer_herring : Winslow Homer, The Herring Net, 1885
+- affiche : composée pour le jeu, fond d'après Gustave Doré, Scottish Landscape, 1873 (police Inter, licence OFL)
+- kakemono : composé pour le jeu, d'après Adamo Scultori, Fishermen Catching a Sea Monster, 1560/70 (police Inter, licence OFL)
