@@ -61,6 +61,12 @@ function swapChar(id,G){const o=CH[id];if(!o)return;const c=buildCharR(G,RBH[id]
   if(typeof reshadow==='function')reshadow();window.__people=(window.__people||0)+1}
 function loadPeople(){if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();
   for(const id in RBF)L.load(AS+'m/'+RBF[id]+'.glb',g=>{try{swapChar(id,g)}catch(e){console.warn(e);window.__people=(window.__people||0)+1}},undefined,()=>{window.__people=(window.__people||0)+1})}
+/* vrais véhicules (Sketchfab, comrade1280, CC BY 4.0) : remplacent les blocs de la voiture et de la camionnette */
+function swapVehicle(G,g,keep){for(const k of [...G.children])if(!keep.includes(k))G.remove(k);const s=g.scene;
+  s.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;const q=m.material;if(q.map)q.map.anisotropy=ANISO;if(q.transparent){q.depthWrite=false;m.castShadow=false}}});for(const k of keep)k.visible=true;G.add(s);if(typeof reshadow==='function')reshadow();window.__veh=(window.__veh||0)+1}
+function loadVehicles(){if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();
+  L.load(AS+'m/car_wagon.glb',g=>{try{swapVehicle(carG,g,[])}catch(e){console.warn(e)}});
+  L.load(AS+'m/van_tele.glb',g=>{try{swapVehicle(vanG,g,vanG.children.filter(k=>k.userData.keep))}catch(e){console.warn(e)}})}
 function placeNPC(id,x,z,ry){""")
 
 # boot: load the light decor first (progress shown under the start button), then build
@@ -68,8 +74,8 @@ R("function start(data){buildWorld();",
   "async function start(data){const b=$('#bStart'),note=document.createElement('div');note.id='loadNote';note.style.cssText='margin-top:8px;font-size:13px;opacity:.8;text-align:center';note.textContent='Chargement du manoir… 0 %';b.after(note);\n"
   "  try{await loadAssets(f=>{note.textContent='Chargement du manoir… '+Math.round(f*100)+' %'})}catch(e){}note.remove();\n"
   "  buildWorld();")
-R("resize();hud();requestAnimationFrame(frame)}", "resize();hud();requestAnimationFrame(frame);window.__done=1;loadPeople()}")
+R("resize();hud();requestAnimationFrame(frame)}", "resize();hud();requestAnimationFrame(frame);window.__done=1;loadPeople();loadVehicles()}")
 R("$('#bStart').onclick=()=>{", "$('#bStart').onclick=()=>{if(!window.__done)return;")
-R("window.__t={P,", "window.__t={P,CHARS,")
+R("window.__t={P,", "window.__t={P,CHARS,get carG(){return carG},get vanG(){return vanG},")
 open(p, 'w', encoding='utf-8').write(s)
 print('ok')

@@ -1,6 +1,7 @@
 Ressources 3D et textures :
 - Textures et meubles : Poly Haven (polyhaven.com), licence CC0 — floor_tiles_06, oak_wood_planks, dirty_carpet, dark_wood, quatrefoil_jacquard_fabric, beige_wall_001, ceiling_interior, book_pattern, medieval_blocks_02, stone_tiles_02 ; GreenChair_01, Chandelier_02, dining_chair_02, potted_plant_04.
 - Personnages (Igor, Pr. Atan, Paul Newsman, Kévin) : Microsoft Rocketbox Avatar Library (github.com/microsoft/Microsoft-Rocketbox), modèles Business_Male_04, Medical_Male_03, Business_Male_05, Male_Adult_05 et animations d'attente et de parole, convertis et allégés. Licence MIT, texte ci-dessous.
+- Véhicules : « Generic passenger car pack » (break) et « Generic civil service vehicles pack » (fourgonnette) par comrade1280, Sketchfab (sketchfab.com/comrade1280), licence CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Modifications : véhicules extraits des packs, textures réduites ; fourgonnette repeinte en gris et rouge, logo d'origine retiré, panneau « Télé Val-de-Brume » ajouté.
 Jeu : (Para)normal © Benjamin Martin, CC BY-NC-SA. Adaptation numérique non commerciale, même licence.
 
 --- Licence MIT des avatars Rocketbox ---
