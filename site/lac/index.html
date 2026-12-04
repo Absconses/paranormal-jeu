@@ -1457,6 +1457,7 @@ function buildWorld(){
   H('bouee','act','Comparer la bouée avec la photo',[5,1.2,37.1],'berge',{reach:3});
   H('cabanon','act','Entrer dans le cabanon',[-9.9,1.3,15],'berge',{reach:3,when:()=>!S.f.cabOuvert||!has('cabanon')});
   H('chemin','act','Prendre le chemin de la salle des fêtes',[5.1,1.6,11.6],'berge',{reach:4.2,when:()=>ph()==='berge'});
+  for(const[id,cx]of[['chaisesG',34],['chaisesD',40]])H(id,'act','S’asseoir pour la conférence',[cx,.95,2],'salle',{reach:7,when:()=>ph()==='salle'&&!S.f.speech});
   H('ecran','look','Examiner la photo sur l’écran',[37,2.7,-7.85],'salle',{reach:9});
   H('buffet','look','Regarder le buffet',[42.6,1,1.8],'salle',{reach:2.8});
   H('kakemono','look','Lire la bannière',[40.8,1.6,-7.2],'salle',{reach:3.4});
@@ -1510,7 +1511,7 @@ function hud(){const dots=(n,m)=>Array.from({length:m},(_,i)=>`<b class="${i<n?'
   {const p=ph(),g=$('#goal'),bg=$('#bGo'),left=S.live?S.live-S.clock:99;if(S.over||S.f.speech){g.textContent='';bg.hidden=true}
    else if(p==='bar'){g.innerHTML='<b>Ici :</b> interroge les habitants du pub. <b>Ensuite :</b> la porte « SORTIE » mène au loch.';bg.hidden=false;bg.textContent='Sortir vers le loch →';bg.classList.toggle('pulse',left<=30)}
    else if(p==='berge'){g.innerHTML='<b>Ici :</b> fouille la rive. <b>Ensuite :</b> passe sous le portique vert « Salle des fêtes », juste à côté de ton arrivée.';bg.hidden=false;bg.textContent='Aller à la salle des fêtes →';bg.classList.toggle('pulse',left<=14)}
-   else{g.innerHTML='<b>Ici :</b> parle aux invités, puis clique sur « Conférence » pour prendre place.';bg.hidden=true}}
+   else{g.innerHTML=`<b>Ici :</b> parle aux invités. <b>Ensuite :</b> clique sur les chaises pour t’asseoir. À ${hhmm(S.live)}, la conférence commence, que tu sois prêt·e ou non.`;bg.hidden=true}}
   dialHud();lastZone=''}
 function bump(sel){const e=$(sel);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 function spend(n){S.clock+=n;dialBump(n);if(S.live){const left=S.live-S.clock;if(left===20||left===10||left===5||left===2)toast(`Plus que ${left} minutes avant la conférence !`,'bad')}hud()}
@@ -1672,9 +1673,15 @@ async function confirmSalle(){const L={arrete:'le panneau d’affichage',cale:'l
   const i=await talkUI.choose(msg,[{l:'Partir pour la salle des fêtes (4 min de marche)'},{l:'Rester encore au bord du loch',cls:'leave'}],true);closePanel();return i===0}
 async function versSalle(forced){if(!forced&&!(await confirmSalle())){S.seen.chemin=0;refreshHS&&refreshHS();return}if(forced)await play('Les cloches',[{d:'Les cloches de l’église sonnent. Des voitures passent sur la route : tout le village se rend à la salle des fêtes. Il est temps d’y aller, toi aussi.'}]);
   if(S.over)return;spend(4);await travel(37,7.2,0,()=>{S.f.phase='salle'});
-  await play('La salle des fêtes',[{d:'La salle est comble : habitants, curieux, et une poignée de journalistes avec leurs caméras. Sur l’écran géant, la photo de Nessie. Au pupitre, le provost relit ses notes.'},{d:S.clock<S.live?`La conférence commence à ${hhmm(S.live)}. Tu as encore quelques minutes pour parler aux uns et aux autres. Quand tu es prêt·e, clique sur « Conférence » en haut.`:'La conférence commence.'}]);after()}
+  await play('La salle des fêtes',[{d:'La salle est comble : habitants, curieux, et une poignée de journalistes avec leurs caméras. Sur l’écran géant, la photo de Nessie. Au pupitre, le provost relit ses notes.'},{d:S.clock<S.live?`La conférence commence à ${hhmm(S.live)}. Tu as encore quelques minutes pour parler aux uns et aux autres. Quand tu es prêt·e, clique sur les chaises pour t’asseoir. À ${hhmm(S.live)} pile, la conférence commencera de toute façon.`:'La conférence commence.'}]);after()}
 ACT.sortie=async()=>{if(ph()!=='bar')return;return versBerge(false)};
 ACT.chemin=async()=>{if(ph()!=='berge')return;return versSalle(false)};
+async function prendrePlace(){if(ph()!=='salle'||S.f.speech||S.over)return;
+  if(S.clock<S.live){openPanel(null,'Prendre place ?');
+    const i=await talkUI.choose(`Il est ${hhmm(S.clock)}, la conférence commence à ${hhmm(S.live)}. Une fois assis·e, tu ne pourras plus parler aux invités ni examiner la salle.`,[{l:`M’asseoir et attendre ${hhmm(S.live)}`},{l:'Parler encore aux invités',cls:'leave'}],true);closePanel();
+    if(i!==0){for(const k of['chaisesG','chaisesD'])S.seen[k]=0;refreshHS();return}}
+  await travel(37,.4,0);return discours()}
+ACT.chaisesG=ACT.chaisesD=prendrePlace;
 ACT.bouee=async()=>{if(!has('photo')){await play('Le bout du ponton',[{d:'La bouée jaune flotte à une quinzaine de mètres, dans la brume. Il te faudrait la photo sous les yeux pour comparer.'}]);S.seen.bouee=0;return after()}
   await play('Le bout du ponton',[{d:'Au bout du ponton, une plaque : « Bouée de balisage · hauteur hors de l’eau : 1 m ». Tu sors la photo et tu la tiens à bout de bras, face au loch : même point de vue, même bouée.'},
     ()=>{spend(2);if(job('scientifique')&&!S.used.protocole){S.used.protocole=1;gainXP('protocole')}},
@@ -1720,7 +1727,7 @@ const METH={scientifique:['protocole','« Je propose de refaire la photo demain 
   journaliste:['verif','« Je ne vous présente que ce que j’ai vérifié moi-même, source par source, sans exposer les personnes qui m’ont parlé. »'],
   prestidigitateur:['refaire','« Donnez-moi un compresseur et dix minutes au bord du loch : je fais réapparaître Nessie devant vous. »']};
 $('#bGo').onclick=()=>{if(busy())return;const p=ph();if(p==='bar')ACT.sortie();else if(p==='berge')ACT.chemin()};
-$('#bFin').onclick=()=>{if(!busy()&&ph()==='salle')discours()};$('#bBoucler').onclick=()=>{closeCarnet();if(!busy()&&ph()==='salle')discours()};
+$('#bFin').onclick=()=>{if(!busy()&&ph()==='salle')prendrePlace()};$('#bBoucler').onclick=()=>{closeCarnet();if(!busy()&&ph()==='salle')prendrePlace()};
 async function finale(){if(S.f.inFinal||S.over)return;closeCarnet();S.f.inFinal=1;
   openDoc('La conférence de presse','<p style="margin:0">Les micros se tendent. Le provost désigne la salle : « Oui, vous, au fond ? » C’est à toi. Chaque mot compte : ce que tu dis ce soir sera repris partout.</p>',false);
   const QP=[{l:'« Pourquoi la mairie loue-t-elle un dragon gonflable de 4 m depuis le 1er novembre ? »',k:'fait'},{l:'« Monsieur le provost, avez-vous la preuve que cette photo est authentique ? »',k:'charge'},{l:'« Avouez, monsieur le provost : vous êtes un escroc, tout le monde le sait ! »',k:'insulte'},{l:'« Les baigneurs du loch sont-ils en danger, avec un tel animal ? »',k:'peur'}];
