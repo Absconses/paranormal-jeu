@@ -90,7 +90,7 @@ function pickJob(k){pick=k;pickT=null;const j=JOBS[k],d=$('#jobD'),keep=$('#name
    <p style="margin:10px 0 4px"><label for="nameIn"><b>Nom de ton enquêteur</b> (facultatif)</label></p><input id="nameIn" maxlength="24" autocomplete="off">`;d.hidden=false;$('#nameIn').value=keep;
   d.querySelectorAll('.tal').forEach(b=>b.onclick=()=>{pickT=b.dataset.t;d.querySelectorAll('.tal').forEach(o=>o.setAttribute('aria-pressed',o===b));$('#bStart').disabled=false})}
 $('#bStart').onclick=()=>{if(!pick||!pickT)return;S.job=pick;S.talent=pickT;S.name=($('#nameIn')?$('#nameIn').value:'').trim().slice(0,24);S.pr=prMax();S.pv=pvMax();$('#intro').hidden=true;audioInit();audioZone();if(!LOW){wantLock=true}hud();setTimeout(hideHint,16000);prologue()};
-if(/netlify\.app$|^localhost$/.test(location.hostname)){$('#lnkAutre').hidden=false;$('#lnkAutre').href='../'}
+if(/netlify\.app$|github\.io$|^localhost$/.test(location.hostname)){$('#lnkAutre').hidden=false;$('#lnkAutre').href='../'}
 
 /* ---------- boot ---------- */
 function start(data){buildWorld();buildIntro();if(data&&data.S&&data.S.job){S=Object.assign(fresh(),data.S);S.f.inFinal=0;$('#intro').hidden=true;if(data.P)Object.assign(P,data.P)}
