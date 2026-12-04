@@ -140,6 +140,7 @@ function buildWorld(){
   H('bouee','act','Comparer la bouée avec la photo',[5,1.2,37.1],'berge',{reach:3});
   H('cabanon','act','Entrer dans le cabanon',[-9.9,1.3,15],'berge',{reach:3,when:()=>!S.f.cabOuvert||!has('cabanon')});
   H('chemin','act','Prendre le chemin de la salle des fêtes',[5.1,1.6,11.6],'berge',{reach:4.2,when:()=>ph()==='berge'});
+  for(const[id,cx]of[['chaisesG',34],['chaisesD',40]])H(id,'act','S’asseoir pour la conférence',[cx,.95,2],'salle',{reach:7,when:()=>ph()==='salle'&&!S.f.speech});
   H('ecran','look','Examiner la photo sur l’écran',[37,2.7,-7.85],'salle',{reach:9});
   H('buffet','look','Regarder le buffet',[42.6,1,1.8],'salle',{reach:2.8});
   H('kakemono','look','Lire la bannière',[40.8,1.6,-7.2],'salle',{reach:3.4});
