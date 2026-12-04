@@ -816,7 +816,7 @@ function mat(o){if(o.map&&o.map.image&&o.map.image._n&&!o.normalMap){o.normalMap
    procedural canvas painting above is used instead, so the game always runs. */
 const AS='assets/',TX={},MODELS={};let HASTX=false;const NRM=!LOW,FABT=1.4;
 const TXL=['stone_g','stone_n','flag_d','flag_n','flag_r','tiles_d','tiles_n','tiles_r','planks_d','planks_n','planks_r','carpet_d','carpet_n','wood_g','wood_n','fabric_n','fabric_g','plaster_n','plaster_g','ceil_n','book_d','book_n'];
-const MLIST=['GreenChair_01','Chandelier_02','dining_chair_02','potted_plant_04'];
+const MLIST=['GreenChair_01','Chandelier_02','dining_chair_02','potted_plant_04','desk_antique','workbench','cardboard_boxes','tea_set'];
 function loadAssets(onp){let n=0;const tot=TXL.length+MLIST.length,tick=()=>{n++;if(onp)onp(n/tot)};
   const tp=Promise.all(TXL.map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{TX[k]=i;tick();r()};i.onerror=()=>{tick();r()};i.src=AS+'t/'+k+'.webp'}))).then(()=>{HASTX=TXL.every(k=>TX[k])});
   let mp=Promise.resolve();if(THREE.GLTFLoader){const L=new THREE.GLTFLoader();mp=Promise.all(MLIST.map(k=>new Promise(r=>L.load(AS+'m/'+k+'.glb',g=>{MODELS[k]=g;tick();r()},undefined,()=>{tick();r()}))))}
@@ -1071,16 +1071,16 @@ function buildWorld(){
   shelvesOn(BUR,'W',.4,4,{labels:['DROIT CIVIL','DROIT PÉNAL','ROMANS POLICIERS','ROMANS POLICIERS'],seed:51,h:3,wood:'#3a2416'});
   box(2.7,.16,.5,[-7,1.5,-3.78],{color:'#57524c'});fireL=L('int',pl(0xff8a3a,1.1,7,[-7,.7,-3.2]));
   /* secrétaire */
-  box(1.9,.06,.8,[-8.3,.8,3.5],{map:dwood,roughness:.45});box(1.8,.74,.72,[-8.3,.4,3.52],{map:wood});box(1.9,.5,.2,[-8.3,1.08,3.86],{map:wood});obst(-9.3,-7.3,3.05,4);
-  {const{c,x}=mk(1.8,.74,200);x.drawImage(woodCanvas('#5a3a22',6),0,0,1.8,.74);x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=.015;for(let i=0;i<3;i++)for(let j=0;j<2;j++){x.strokeRect(.06+i*.58,.06+j*.34,.52,.28);x.fillStyle='#c9a55a';x.beginPath();x.arc(.32+i*.58,.2+j*.34,.025,0,TAU);x.fill()}const f=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.74),mat({map:texFrom(c)}));f.position.set(-8.3,.4,3.155);f.rotation.y=PI;W3.add(f)}
+  const DSK=place('desk_antique',-8.3,0,3.5,PI/2,{s:1.04});obst(-9.45,-7.15,3,4);
+  if(!DSK){box(1.9,.5,.2,[-8.3,1.08,3.86],{map:wood});box(1.9,.06,.8,[-8.3,.8,3.5],{map:dwood,roughness:.45});box(1.8,.74,.72,[-8.3,.4,3.52],{map:wood});{const{c,x}=mk(1.8,.74,200);x.drawImage(woodCanvas('#5a3a22',6),0,0,1.8,.74);x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=.015;for(let i=0;i<3;i++)for(let j=0;j<2;j++){x.strokeRect(.06+i*.58,.06+j*.34,.52,.28);x.fillStyle='#c9a55a';x.beginPath();x.arc(.32+i*.58,.2+j*.34,.025,0,TAU);x.fill()}const f=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.74),mat({map:texFrom(c)}));f.position.set(-8.3,.4,3.155);f.rotation.y=PI;W3.add(f)}}
   srand(4);for(let i=0;i<7;i++){const p=box(.21,.004,.3,[-8.75+rnd()*.5,.835+i*.004,3.4+rnd()*.15],{color:i%3?'#efe9da':'#f6d9d2'},false);p.rotation.y=(rnd()-.5)*.7}
   bankerLamp([-7.65,.83,3.6]);if(!place('dining_chair_02',-8.3,0,2.75,PI,{ob:.08}))chair(-8.3,2.75,PI);rug(-8.8,-5,-2.4,1.2,rugPaint('#2a3350',[[.2,'#8f7a4a',.05]]));obst(-8.6,-8,2.5,3);
   /* fauteuils, table basse, thé */
   for(const ax of[-8.2,-5.8])if(MODELS.GreenChair_01){place('GreenChair_01',ax,0,-.85,PI,{ob:0});obst(ax-.45,ax+.45,-1.35,-.4)}else{box(.8,.42,.8,[ax,.21,-.9],{color:'#4a1c20'});box(.8,.6,.16,[ax,.72,-.5],{color:'#4a1c20'});box(.14,.25,.8,[ax-.4,.54,-.9],{color:'#3a1418'});box(.14,.25,.8,[ax+.4,.54,-.9],{color:'#3a1418'});obst(ax-.45,ax+.45,-1.35,-.4)}
   box(1,.05,.6,[-7,.45,-1.7],{map:dwood,roughness:.4});for(const[a,b]of[[-.42,-.22],[.42,-.22],[-.42,.22],[.42,.22]])box(.05,.44,.05,[-7+a,.22,-1.7+b],{map:dwood});obst(-7.55,-6.45,-2.05,-1.35);
-  {const tr=box(.5,.02,.32,[-7,.485,-1.7],{color:'#b9b9b4',metalness:.7,roughness:.3},false),tp=cyl(.07,.08,.12,[-7.1,.56,-1.7],{color:'#f1f1ec',roughness:.3},12),c1=cyl(.035,.03,.05,[-6.88,.52,-1.62],{color:'#f1f1ec'},10),c2=cyl(.035,.03,.05,[-6.86,.52,-1.78],{color:'#f1f1ec'},10),bs=cyl(.06,.06,.015,[-6.98,.5,-1.56],{color:'#c99a5a'},10);teaG=grp(tr,tp,c1,c2,bs);teaG.visible=false}
+  {const tm=place('tea_set',-7,.475,-1.7,.35);if(tm){teaG=tm;teaG.visible=false}else{const tr=box(.5,.02,.32,[-7,.485,-1.7],{color:'#b9b9b4',metalness:.7,roughness:.3},false),tp=cyl(.07,.08,.12,[-7.1,.56,-1.7],{color:'#f1f1ec',roughness:.3},12),c1=cyl(.035,.03,.05,[-6.88,.52,-1.62],{color:'#f1f1ec'},10),c2=cyl(.035,.03,.05,[-6.86,.52,-1.78],{color:'#f1f1ec'},10),bs=cyl(.06,.06,.015,[-6.98,.5,-1.56],{color:'#c99a5a'},10);teaG=grp(tr,tp,c1,c2,bs);teaG.visible=false}}
   /* cartons */
-  for(const[cx,cy,cz,r]of[[-3.75,.25,-3.4,.1],[-4.45,.25,-3.42,-.15],[-4.05,.75,-3.4,.3]]){const b=box(.6,.5,.5,[cx,cy,cz],{color:'#a98558',roughness:.9});b.rotation.y=r;const t=box(.61,.01,.07,[cx,cy+.25,cz],{color:'#d9cfa8'},false);t.rotation.y=r}obst(-4.8,-3.4,-3.7,-3.1);
+  if(!place('cardboard_boxes',-4.1,0,-3.5,PI))for(const[cx,cy,cz,r]of[[-3.75,.25,-3.4,.1],[-4.45,.25,-3.42,-.15],[-4.05,.75,-3.4,.3]]){const b=box(.6,.5,.5,[cx,cy,cz],{color:'#a98558',roughness:.9});b.rotation.y=r;const t=box(.61,.01,.07,[cx,cy+.25,cz],{color:'#d9cfa8'},false);t.rotation.y=r}obst(-4.85,-3.35,-4,-3);
   L('int',pl(0xffc98a,.55,7,[-7,2.9,.5]));
   /* ===== laboratoire (ancienne chapelle) ===== */
   const st={c:'#5c5852'};
@@ -1096,7 +1096,7 @@ function buildWorld(){
   walk(3,15,-8,6);
   for(let z=-6.5;z<6;z+=2.5)box(12,.3,.26,[9,6.7,z],{map:dwood},false);
   /* établi + prototypes + pile patate */
-  box(5.6,.08,.85,[6.9,.9,-7.5],{map:dwood,roughness:.5});for(const ex of[4.2,6.9,9.6])box(.1,.86,.75,[ex,.43,-7.5],{map:wood});obst(4.05,9.75,-8,-7.05);
+  if(MODELS.workbench){for(const bx of[5.64,8.16]){const wb=place('workbench',bx,0,-7.62,-PI/2);wb.scale.z=1.12}}else{box(5.6,.08,.85,[6.9,.9,-7.5],{map:dwood,roughness:.5});for(const ex of[4.2,6.9,9.6])box(.1,.86,.75,[ex,.43,-7.5],{map:wood});}obst(4.05,9.75,-8,-7.05);
   for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.16+i*.02,.014,6,20),mat({color:new THREE.Color('#8a8a8a'),metalness:.8,roughness:.3}));t.position.set(6.4+i*.55,1.14+i%2*.04,-7.55);t.rotation.y=i*.4;W3.add(t);cyl(.015,.05,.2,[6.4+i*.55,1.04,-7.55],{color:'#3a3836'},8);box(.05,.03,.03,[6.4+i*.55+.16,1.14,-7.55],{color:i%2?'#b8322a':'#2a6fb0'},false)}
   box(.5,.5,.45,[9.1,1.19,-7.55],{color:'#22252a',roughness:.4});box(.4,.02,.35,[9.1,1.1,-7.55],{color:'#d9d9d9'},false);
   for(let i=0;i<3;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),mat({color:new THREE.Color('#9a7a4a'),roughness:.95}));p.scale.set(1.35,.9,1);p.position.set(4.55+i*.2,1,-7.42);p.castShadow=true;W3.add(p);const l=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),mat({color:new THREE.Color('#e8d040'),roughness:.6}));l.scale.set(1.3,1,1);l.position.set(4.6+i*.2,.99,-7.65);W3.add(l);
@@ -1747,7 +1747,7 @@ async function start(data){const b=$('#bStart'),note=document.createElement('div
   try{await loadAssets(f=>{note.textContent='Chargement du manoir… '+Math.round(f*100)+' %'})}catch(e){}note.remove();
   buildWorld();buildIntro();if(data&&data.S&&data.S.job){S=Object.assign(fresh(),data.S);S.f.inFinal=0;$('#intro').hidden=true;if(data.P)Object.assign(P,data.P)}
   refreshWorld();if(!LOW)initPost();if(post&&dust)dust.material.opacity*=.55;resize();hud();requestAnimationFrame(frame);window.__done=1;loadPeople();loadVehicles()}
-window.__t={P,CHARS,get carG(){return carG},get vanG(){return vanG},get post(){return post},hsList,degrade,canStand,zoneOf,CH,ACT,get S(){return S},get target(){return target},talk,look,interact,refreshWorld,tp(x,z,yaw){P.x=x;P.z=z;if(yaw!==undefined)P.yaw=yaw;P.pitch=0;tgt=null}};
+window.__t={P,CHARS,get carG(){return carG},get vanG(){return vanG},get teaG(){return teaG},get post(){return post},hsList,degrade,canStand,zoneOf,CH,ACT,get S(){return S},get target(){return target},talk,look,interact,refreshWorld,tp(x,z,yaw){P.x=x;P.z=z;if(yaw!==undefined)P.yaw=yaw;P.pitch=0;tgt=null}};
 try{window.claude?.hot?.snapshot?.(()=>({S:JSON.parse(JSON.stringify(S)),P:{x:P.x,z:P.z,yaw:P.yaw}}))}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

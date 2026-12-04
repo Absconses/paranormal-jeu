@@ -1,9 +1,10 @@
 Ressources 3D et textures :
 - Textures : Poly Haven (polyhaven.com), licence CC0 — castle_wall_slates, dark_paneled_wood, wood_table_worn, brown_leather, white_stucco, weathered_planks, corrugated_iron_02, bark_brown_02, leafy_grass, concrete_moss, brown_mud_leaves_01, floor_tiles_06, herringbone_parquet, oak_wood_planks, dirty_carpet, dark_wood, quatrefoil_jacquard_fabric, beige_wall_001, ceiling_interior, book_pattern.
 - Objets : Poly Haven, licence CC0 — bar_chair_round_01, painted_wooden_chair_02, wine_barrel_01, mantel_clock_01, wooden_lantern_01, vintage_oil_lamp, fancy_picture_frame_01, Television_01, wooden_stool_02, rock_moss_set_01, fern_02, tree_stump_01, Shelf_01, dartboard, dining_table, lifebuoy, ocean_buoy, plastic_monobloc_chair_01, round_wooden_table_01, wooden_crate_01, wooden_picnic_table.
-- Comptoir, pompes à bière, bouteilles, cheminée, barques, réverbères, banc public, dragon gonflable, sapins, herbes folles et collines : modélisés pour le jeu (code), avec les textures ci-dessus.
+- Comptoir, pompes à bière, bouteilles, cheminée, banc public, dragon gonflable, sapins, herbes folles et collines : modélisés pour le jeu (code), avec les textures ci-dessus.
 - Personnages (Angus, Hamish, Nadia, Kirsty, Dr Lenoir, le provost Lamont) : Microsoft Rocketbox Avatar Library (github.com/microsoft/Microsoft-Rocketbox), modèles Male_Adult_14, Gardener_Male_01, Female_Adult_04, Business_Female_01, Male_Adult_13, Male_Adult_03 et animations d'attente et de parole, convertis et allégés. Licence MIT, texte ci-dessous.
 - Glenmorran, ses habitants et l'affaire sont fictifs.
+- Barques : « Row Boat » par Sk1ttle ; réverbères : « Old English Street Lamp » par rhcreations ; Sketchfab, licence CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Modèles allégés, textures réduites, verre de la lanterne rendu lumineux.
 Jeu : (Para)normal © Benjamin Martin, CC BY-NC-SA. Adaptation numérique non commerciale, même licence.
 
 --- Licence MIT des avatars Rocketbox ---
