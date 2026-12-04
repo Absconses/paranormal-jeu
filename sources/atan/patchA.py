@@ -15,7 +15,7 @@ R('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.j
 R("const TXL=[", "const TXL=['stone_g','stone_n','flag_d','flag_n','flag_r',")
 R("'parquet_d','parquet_n','parquet_r',", "")
 import re
-s = re.sub(r"const MLIST=\[[^\]]*\];", "const MLIST=['GreenChair_01','Chandelier_02','dining_chair_02','potted_plant_04'];", s, count=1)
+s = re.sub(r"const MLIST=\[[^\]]*\];", "const MLIST=['GreenChair_01','Chandelier_02','dining_chair_02','potted_plant_04','desk_antique','workbench','cardboard_boxes','tea_set','printer3d','fancy_picture_frame_01'];", s, count=1)
 R("i.src=AS+'t/'+k+'.jpg'", "i.src=AS+'t/'+k+'.webp'")
 
 # stone walls: real masonry pattern overlaid on the wall colour, with relief
@@ -76,6 +76,6 @@ R("function start(data){buildWorld();",
   "  buildWorld();")
 R("resize();hud();requestAnimationFrame(frame)}", "resize();hud();requestAnimationFrame(frame);window.__done=1;loadPeople();loadVehicles()}")
 R("$('#bStart').onclick=()=>{", "$('#bStart').onclick=()=>{if(!window.__done)return;")
-R("window.__t={P,", "window.__t={P,CHARS,get carG(){return carG},get vanG(){return vanG},")
+R("window.__t={P,", "window.__t={P,CHARS,get carG(){return carG},get vanG(){return vanG},get teaG(){return teaG},")
 open(p, 'w', encoding='utf-8').write(s)
 print('ok')
