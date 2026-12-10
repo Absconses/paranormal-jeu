@@ -1,6 +1,7 @@
 Ressources 3D et textures :
 - Textures et meubles : Poly Haven (polyhaven.com), licence CC0 — floor_tiles_06, herringbone_parquet, oak_wood_planks, dirty_carpet, dark_wood, quatrefoil_jacquard_fabric, beige_wall_001, ceiling_interior, book_pattern ; GreenChair_01, ClassicConsole_01, Chandelier_02, dining_chair_02, marble_bust_01, fancy_picture_frame_01, SchoolChair_01, potted_plant_04, standing_chalkboard_01.
 - Personnages (Odile, Inès, Maxime) : Microsoft Rocketbox Avatar Library (github.com/microsoft/Microsoft-Rocketbox), modèles Female_Adult_14, Female_Party_02, Male_Adult_04 et animations d'attente et de parole, convertis et allégés. Licence MIT, texte ci-dessous.
+- Globe : « Antique Globe » par mtcollings, Sketchfab, licence CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Modèle allégé, textures réduites.
 Jeu : (Para)normal © Benjamin Martin, CC BY-NC-SA. Adaptation numérique non commerciale, même licence.
 
 --- Licence MIT des avatars Rocketbox ---
@@ -25,3 +26,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Peintures et gravures (dossier p/) : Art Institute of Chicago, images du domaine public (CC0), https://www.artic.edu/open-access
+- eakins_williams : Thomas Eakins, Portrait of Mary Adeline Williams, 1899
+- eakins_fitzgerald : Thomas Eakins, Riter Fitzgerald, 1895
+- shirlaw_self : Walter Shirlaw, Self-Portrait, 1878
+- goya_maiquez : Francisco de Goya, Portrait of Isidoro Máiquez, vers 1807
+- lautrec_wenz : Henri de Toulouse-Lautrec, Portrait of Jeanne Wenz, 1886
+- sauvons : affiche composée pour le jeu (police Inter, licence OFL)
