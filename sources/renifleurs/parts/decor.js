@@ -61,7 +61,9 @@ function planeProc(cx,cz){const g=new THREE.Group(),white=mat({color:new THREE.C
   for(const s of[-1,1]){const{c,x}=mk(3,.5,120);x.fillStyle='#1f3f6e';T(x,'F-BPRO',1.5,.26,.34,{c:'#1f3f6e',w:700,f:'Arial,sans-serif'});const m=new THREE.Mesh(new THREE.PlaneGeometry(3,.5),new THREE.MeshStandardMaterial({map:texFrom(c),transparent:true,roughness:.5}));m.position.set(s*1.3,2.9,-6);m.rotation.y=s*PI/2;g.add(m);
     const{c:c2,x:x2}=mk(4,.5,120);T(x2,'AIR PROSPECTION',2,.26,.3,{c:'#1f3f6e',w:700,f:'Arial,sans-serif'});const m2=new THREE.Mesh(new THREE.PlaneGeometry(4,.5),new THREE.MeshStandardMaterial({map:texFrom(c2),transparent:true,roughness:.5}));m2.position.set(s*1.405,2.9,0);m2.rotation.y=s*PI/2;g.add(m2)}
   g.position.set(cx,0,cz);W3.add(g);return g}
-function buildPlane(cx,cz){let p=null;if(MODELS.nord262){p=place('nord262',cx,0,cz,0,{});}if(!p)p=planeProc(cx,cz);PLANE=p;
+function buildPlane(cx,cz){let p=null;if(MODELS.nord262){p=place('nord262',cx,0,cz,PI/2,{});}if(p){PLANE=p;
+    obst(cx-1.3,cx+1.3,cz-9.6,cz+9.4);for(const s of[-1,1])obst(cx+s*3.6-.45,cx+s*3.6+.45,cz+.4,cz+3.2);return p}
+  p=planeProc(cx,cz);PLANE=p;
   obst(cx-1.45,cx+1.45,cz-8.5,cz+8.2);for(const s of[-1,1]){obst(cx+s*1.65-.3,cx+s*1.65+.3,cz+.2,cz+1)}obst(cx-.25,cx+.25,cz+6.3,cz+6.9);obst(cx-2.3,cx-1.4,cz+2.1,cz+3.1);obst(cx-3.8,cx+3.8,cz-9.4,cz-7.5);return p}
 /* la boîte noire du renifleur, posée sur un chariot à côté de l'avion pour la révision */
 function blackBox(x,y,z,ry){const g=new THREE.Group(),bm=mat({color:new THREE.Color('#141518'),roughness:.55,metalness:.4});const b=new THREE.Mesh(new THREE.BoxGeometry(.7,.42,.5),bm);b.castShadow=true;g.add(b);
